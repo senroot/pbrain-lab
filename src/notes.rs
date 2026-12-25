@@ -235,6 +235,16 @@ pub fn parse_note(path: &Path) -> Result<Note, NoteError> {
     Ok(note)
 }
 
+/// Renvoie le corps Markdown d'un fichier de note (contenu après le frontmatter).
+///
+/// Ajouté pour la Tâche 5 (`search_evidence` a besoin du corps pour
+/// [`crate::search::NoteHit::body`]) ; ne modifie aucun comportement existant.
+pub fn note_body(path: &Path) -> Result<String, NoteError> {
+    let content = std::fs::read_to_string(path)?;
+    let (_frontmatter, body) = split_frontmatter(&content)?;
+    Ok(body.to_string())
+}
+
 /// Charge toutes les notes `*.md` d'un dossier (non récursif).
 ///
 /// Strict : si une note est invalide, l'ensemble échoue (mieux vaut surfacer

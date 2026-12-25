@@ -8,5 +8,6 @@ pub mod anchors;
 pub mod doctor;
 pub mod norm;
 pub mod notes;
+pub mod search;
 
 pub use notes::{load_notes, parse_note, validate_note, Note, NoteError};

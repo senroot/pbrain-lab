@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pbrain-lab.local/contracts/response.schema.json",
+  "title": "pbrain search_evidence response (response-v0.1, §5.11)",
+  "type": "object",
+  "required": ["contract_version", "status", "verified_at", "query", "results", "omitted_results", "unknowns", "next_actions"],
+  "additionalProperties": false,
+  "properties": {
+    "contract_version": { "type": "string", "minLength": 1 },
+    "status": {
+      "type": "string",
+      "enum": ["VERIFIED_AT_READ", "SNAPSHOT_CHANGED", "STALE", "PARTIAL", "INDEXING", "ERROR", "NOT_FOUND", "AMBIGUOUS"]
+    },
+    "verified_at": { "type": "string", "minLength": 1 },
+    "query": { "type": "string" },
+    "results": { "type": "array", "items": { "$ref": "#/$defs/note_hit" } },
+    "omitted_results": { "type": "integer", "minimum": 0 },
+    "unknowns": { "type": "array", "items": { "type": "string" } },
+    "next_actions": { "type": "array", "items": { "type": "string" } }
+  },
+  "$defs": {
+    "note_hit": {
+      "type": "object",
+      "required": ["id", "ntype", "status", "title", "score", "scope", "anchors", "anchor_status", "anchor_check_method", "body", "path"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "ntype": { "type": "string" },
+        "status": { "type": "string" },
+        "title": { "type": "string" },
+        "score": { "type": "number" },
+        "scope": { "type": "array", "items": { "type": "string" } },
+        "anchors": { "type": "array", "items": { "type": "string" } },
+        "anchor_status": { "type": "string", "enum": ["ok", "warning", "broken"] },
+        "anchor_check_method": { "type": "string", "enum": ["hash", "path", "not_checked"] },
+        "body": { "type": "string" },
+        "path": { "type": "string" }
+      }
+    }
+  }
+}
