@@ -4,6 +4,7 @@
 //! source de vérité language-neutral ; ce crate les *consomme*. Pas de base de
 //! données, pas de graphe, pas de couche LLM (gel D20).
 //!
+pub mod norm;
 pub mod notes;
 
 pub use notes::{load_notes, parse_note, validate_note, Note, NoteError};
