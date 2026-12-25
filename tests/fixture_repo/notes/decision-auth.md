@@ -11,7 +11,9 @@ anchors:
     ref: "src/auth/refresh.py"
     normalizer: "norm-v0"
     on_change: "request_review"
+    hash: "blake3:0000000000000000000000000000000000000000000000000000000000000000"
 owner: "senroot"
+review_by: "2025-01-01"
 check:
   kind: "symbol_exists"
 ---

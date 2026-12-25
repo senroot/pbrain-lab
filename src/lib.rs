@@ -5,6 +5,7 @@
 //! données, pas de graphe, pas de couche LLM (gel D20).
 //!
 pub mod anchors;
+pub mod doctor;
 pub mod norm;
 pub mod notes;
 
