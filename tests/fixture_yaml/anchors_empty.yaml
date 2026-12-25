@@ -1,0 +1,8 @@
+id: "test-note"
+type: "decision"
+status: "active"
+created: "2026-12-25"
+scope:
+  paths:
+    - "src/auth"
+anchors: []

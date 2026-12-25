@@ -1,0 +1,11 @@
+id: "test-note"
+type: "trap"
+status: "active"
+created: "2026-12-25"
+scope:
+  paths:
+    - "src/auth"
+anchors:
+  - anchor_kind: "file"
+    ref: "src/auth/refresh.py"
+    on_change: "inform"

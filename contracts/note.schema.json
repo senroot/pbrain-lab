@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pbrain-lab.local/contracts/note.schema.json",
+  "title": "pbrain note (note-v0.1, D21)",
+  "type": "object",
+  "required": ["id", "type", "status", "created", "scope", "anchors"],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "type": "string", "minLength": 1 },
+    "type": { "type": "string", "enum": ["decision", "convention", "invariant", "gotcha", "recipe", "boundary", "command"] },
+    "status": { "type": "string", "enum": ["active", "needs_review", "conflict", "superseded", "archived"] },
+    "created": { "type": "string", "minLength": 1 },
+    "scope": {
+      "type": "object",
+      "required": ["paths"],
+      "additionalProperties": false,
+      "properties": {
+        "paths": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } }
+      }
+    },
+    "anchors": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/anchor" } },
+    "owner": { "type": "string" },
+    "review_by": { "type": "string" },
+    "check": { "$ref": "#/$defs/check" },
+    "derived_from": { "type": "object" }
+  },
+  "$defs": {
+    "anchor": {
+      "type": "object",
+      "required": ["anchor_kind", "ref", "on_change"],
+      "additionalProperties": false,
+      "properties": {
+        "anchor_kind": { "type": "string", "enum": ["file", "signature", "body_normalized"] },
+        "ref": { "type": "string", "minLength": 1 },
+        "normalizer": { "type": "string" },
+        "on_change": { "type": "string", "enum": ["inform", "request_review", "block_ci", "withdraw"] },
+        "hash": { "type": "string" }
+      }
+    },
+    "check": {
+      "type": "object",
+      "required": ["kind"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": { "type": "string", "enum": ["test_exists", "symbol_exists", "import_forbidden", "dependency_rule", "manifest_entry", "manual_review"] }
+      }
+    }
+  }
+}
