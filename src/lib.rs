@@ -5,9 +5,11 @@
 //! données, pas de graphe, pas de couche LLM (gel D20).
 //!
 pub mod anchors;
+pub mod capture;
 pub mod doctor;
 pub mod norm;
 pub mod notes;
 pub mod search;
+pub mod secrets;
 
 pub use notes::{load_notes, parse_note, validate_note, Note, NoteError};
