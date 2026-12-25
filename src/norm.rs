@@ -11,7 +11,8 @@ use unicode_normalization::UnicodeNormalization;
 
 /// Version du crate `tree-sitter-python` (grammaire Python de norm-v0).
 /// Doit rester synchrone avec la version déclarée dans `Cargo.toml`.
-pub const TREE_SITTER_PYTHON_VERSION: &str = "0.25.0";
+/// Privé : l'interface publique est `normalizer_id` (constat minor, revue Tâche 2).
+const TREE_SITTER_PYTHON_VERSION: &str = "0.25.0";
 
 /// Identifiant du normaliseur fichier (`raw/norm-v0`).
 pub const NORMALIZER_FILE: &str = "raw/norm-v0";
