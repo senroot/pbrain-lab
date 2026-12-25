@@ -114,6 +114,12 @@ pub fn promote_proposal(repo_root: &Path, proposal_name: &str) -> Result<PathBuf
     if !src.is_file() {
         return Err(CaptureError::Io);
     }
+    if dst.exists() {
+        // EEXIST : aucun variant dédié dans `CaptureError` (enum gelé par le
+        // plan) ; `Io` est le plus proche. Refuse tout écrasement silencieux
+        // d'une note déjà présente dans `notes/` (chemin d'écriture durci).
+        return Err(CaptureError::Io);
+    }
     std::fs::rename(&src, &dst)?;
     Ok(dst)
 }
