@@ -1,0 +1,23 @@
+# project.toml — instance de test valide (Tâche 8).
+# Capture désactivé par défaut (D23) : aucune proposal n'est écrite sans gate explicite.
+
+telemetry = false
+
+[project]
+name = "fixture_repo"
+
+[paths]
+include = ["src/**"]
+exclude = ["target/**", "tests/**"]
+
+[notes]
+dir = "notes"
+
+[index]
+provider = "builtin"
+
+[secrets]
+scan = true
+
+[capture]
+enabled = false

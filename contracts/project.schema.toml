@@ -1,0 +1,40 @@
+# project.schema.toml — schéma minimal de `project.toml` (Tâche 8).
+#
+# TOML ne possède pas de langage de schéma natif ; ce fichier sert de **template
+# documenté** : chaque clé décrite ci-dessous est celle que `pbrain` attend (ou
+# tolère) dans un `project.toml` réel. Les clés inconnues sont ignorées à la
+# lecture (compatibilité avant) ; seules les clés lues par le binaire sont
+# contractuelles.
+#
+# instance de référence : `tests/fixture_repo/project.toml`.
+
+# Télémétrie — toujours false (D20 : cœur local, aucune donnée envoyée). Doit
+# rester au niveau racine (avant toute table TOML), sinon elle serait rattachée
+# à la table précédente.
+telemetry = false           # bool, requis (valeur figée : false)
+
+[project]
+# Nom du dépôt (informatif).
+name = "mon-depôt"          # string, requis
+
+[paths]
+# Globes de fichiers suivis / exclus par l'index et doctor.
+include = ["src/**"]        # array<string>, requis
+exclude = ["target/**"]     # array<string>, requis
+
+[notes]
+# Dossier des notes ancrées, relatif à la racine du dépôt.
+dir = "notes"               # string, requis
+
+[index]
+# Fournisseur d'index. Seul `builtin` est implémenté (gel D20 : pas de BDD/LLM).
+provider = "builtin"        # string, requis (valeur : "builtin")
+
+[secrets]
+# Scan de secrets activé à la capture (§6.2). true recommandé.
+scan = true                 # bool, requis
+
+[capture]
+# Gate de capture (D23) : désactivé par défaut. Tant que `enabled` est faux (ou
+# absent), `pbrain capture` refuse d'écrire une proposal.
+enabled = false             # bool, optionnel (défaut : false)
