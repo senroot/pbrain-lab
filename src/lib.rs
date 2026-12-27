@@ -11,5 +11,6 @@ pub mod norm;
 pub mod notes;
 pub mod search;
 pub mod secrets;
+pub mod shim;
 
 pub use notes::{load_notes, parse_note, validate_note, Note, NoteError};
