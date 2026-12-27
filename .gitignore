@@ -1,2 +1,4 @@
 /target
 **/*.rs.bak
+# artefacts de test régénérés à chaque `cargo test` (test_capture.rs écrit dans le fixture partagé — M3)
+tests/fixture_repo/notes/proposals/gotcha-*.md
