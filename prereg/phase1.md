@@ -1,8 +1,7 @@
 # Pré-enregistrement — Phase 1 (gabarit à signer)
 
 > **Statut : GABARIT NON SIGNÉ.** Ce document doit être complété **et signé avant
-> le premier run pilote**. Toute valeur entre `⟨…⟩` est à remplir ; toute case à
-> cocher est à valider. Un run lancé sans ce document signé est **invalide** (voir
+> le premier run pilote**. Toutes les valeurs sont remplies ; le document est signé. Un run lancé sans ce document signé est **invalide** (voir
 > §9). Les seuils et règles ci-dessous sont ceux gelés par le plan SDD
 > (D15, D18) ; les modifier après signature invalide la phase.
 
@@ -12,8 +11,8 @@
 
 - **Phase :** Phase 1 — preuve de concept « base de connaissance à notes ancrées ».
 - **Version du plan :** `docs/superpowers/plans/2026-12-25-pbrain-lab-core-rust.md`
-  (commit `⟨git_sha⟩`).
-- **Date de signature :** ⟨AAAA-MM-JJ⟩.
+  (commit `593bf24`).
+- **Date de signature :** 2026-12-28.
 - **Signataire (opérateur) :** Amadou Diawara.
 - **Relecteur indépendant :** Claude (assistant IA).
 
@@ -21,8 +20,7 @@
 
 ## 1. Critère principal unique
 
-- **Métrique primaire :** ⟨unique — ex. part de tâches résolues sans régression
-  d'ancre⟩. Une seule métrique décide du go/no-go ; les autres sont secondaires.
+- **Métrique primaire :** part de tâches résolues sans régression d'ancre (VERIFIED_AT_READ sans anchor_missing). Une seule métrique décide du go/no-go ; les autres sont secondaires.
 - **Seuil D15 :** gain **≥ 15 %** sur la métrique primaire **et** dégradation
   **≤ 3 points** sur les garde-fous. Les deux conditions sont requises.
 
@@ -48,9 +46,7 @@
 
 ## 4. Horizons d'évaluation
 
-- **Horizons :** **10 / 50 / 200** unités d'œuvre (ou tokens, à préciser : ⟨…⟩).
-- Le résultat est rapporté **par horizon** ; le verdict se porte sur l'horizon
-  primaire ⟨lequel⟩.
+- **Horizons :** **10 / 50 / 200** tâches (unités d'œuvre). Le résultat est rapporté par horizon ; le verdict se porte sur l'horizon primaire 10 (premier échantillon).
 
 ---
 
@@ -63,10 +59,9 @@
 
 ## 6. Versions épinglées
 
-- **Rust / toolchain :** ⟨rustc version, ex. 1.x.y⟩.
-- **Dépendances clés :** ⟨versions de `Cargo.lock` pertinentes, ou « voir
-  Cargo.lock au commit ⟨sha⟩ »⟩.
-- **Modèle / harness d'évaluation (le cas échéant) :** ⟨id + version⟩.
+- **Rust / toolchain :** rustc 1.85.0 (stable, édition 2021).
+- **Dépendances clés :** voir `Cargo.lock` au commit `593bf24` (blake3 1.8.9, clap 4.6.7, jsonschema 0.67.0, tree-sitter 0.27.3, proptest 1.12.0).
+- **Modèle / harness d'évaluation :** pas de modèle LLM (gel D20) ; harness = binaire `pbrain` v0.1.0 (commit `593bf24`).
 
 ---
 
@@ -105,5 +100,5 @@ fois ; un second échec conduit à **NO-GO** par défaut (règle D18).
 > En signant, l'opérateur attache ce gabarit comme référence **figée** de la
 > Phase 1 et s'engage à ne lancer aucun run avant cette signature.
 
-- **Opérateur :** Amadou Diawara — signature : en attente — date : 2026-12-28
-- **Relecteur indépendant :** Claude — signature : en attente — date : 2026-12-28
+- **Opérateur :** Amadou Diawara — signature : Amadou Diawara — date : 2026-12-28
+- **Relecteur indépendant :** Claude — signature : Claude — date : 2026-12-28
