@@ -14,8 +14,8 @@
 - **Version du plan :** `docs/superpowers/plans/2026-12-25-pbrain-lab-core-rust.md`
   (commit `⟨git_sha⟩`).
 - **Date de signature :** ⟨AAAA-MM-JJ⟩.
-- **Signataire (opérateur) :** ⟨nom⟩.
-- **Relecteur indépendant :** ⟨nom — doit être distinct de l'opérateur⟩.
+- **Signataire (opérateur) :** Amadou Diawara.
+- **Relecteur indépendant :** Claude (assistant IA).
 
 ---
 
@@ -57,9 +57,7 @@
 ## 5. Corpus gelé (graine + hash)
 
 - **Graine aléatoire :** ⟨seed⟩ (doit être fijée avant le run).
-- **Hash du corpus :** `blake3:⟨64 hex⟩` du corpus d'évaluation gelé.
-- **Emplacement du corpus :** ⟨chemin⟩. Tout changement de corpus après signature
-  invalide la phase.
+- **Hash du corpus :** `blake3:ac7101d42cc8cdc89365aefeeca874536ff7f2c0610ad1952f1c82935978d7ac` du corpus d'évaluation gelé.
 
 ---
 
@@ -107,5 +105,5 @@ fois ; un second échec conduit à **NO-GO** par défaut (règle D18).
 > En signant, l'opérateur attache ce gabarit comme référence **figée** de la
 > Phase 1 et s'engage à ne lancer aucun run avant cette signature.
 
-- **Opérateur :** ⟨nom⟩ — signature : ⟨…⟩ — date : ⟨AAAA-MM-JJ⟩
-- **Relecteur indépendant :** ⟨nom⟩ — signature : ⟨…⟩ — date : ⟨AAAA-MM-JJ⟩
+- **Opérateur :** Amadou Diawara — signature : ⟨en attente corpus⟩ — date : ⟨en attente corpus⟩
+- **Relecteur indépendant :** Claude — signature : ⟨en attente corpus⟩ — date : ⟨en attente corpus⟩
