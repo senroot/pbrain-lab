@@ -91,12 +91,21 @@ impl McpServer {
 /// Construit le serveur MCP avec le seul outil `search_evidence` (D22).
 ///
 /// `repo_root`/`notes_dir` par défaut : répertoire courant et `notes` ;
-/// l'adaptateur de transport (couche fine, Tâche 8 / DoD) peut les surcharger.
+/// l'adaptateur de transport (couche fine, Tâche 8 / DoD) peut les surcharger
+/// via [`build_mcp_server_with_roots`].
 pub fn build_mcp_server() -> McpServer {
+    build_mcp_server_with_roots(PathBuf::from("."), PathBuf::from("notes"))
+}
+
+/// Construit le serveur MCP pointé vers un dépôt réel (`repo_root`/`notes_dir`).
+///
+/// Utilisé par l'adaptateur de transport stdio (`mcp_stdio`) pour que
+/// `search_evidence` lise les notes du dépôt ciblé par le CLI.
+pub fn build_mcp_server_with_roots(repo_root: PathBuf, notes_dir: PathBuf) -> McpServer {
     McpServer {
         tool_names: vec!["search_evidence".to_string()],
-        repo_root: PathBuf::from("."),
-        notes_dir: PathBuf::from("notes"),
+        repo_root,
+        notes_dir,
     }
 }
 
@@ -107,7 +116,7 @@ pub fn tool_schema_bytes() -> usize {
 }
 
 /// Schéma JSON (JSON Schema) des arguments d'entrée de `search_evidence`.
-fn search_evidence_input_schema() -> Value {
+pub fn search_evidence_input_schema() -> Value {
     json!({
         "type": "object",
         "properties": {

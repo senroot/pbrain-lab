@@ -7,6 +7,7 @@
 pub mod anchors;
 pub mod capture;
 pub mod doctor;
+pub mod mcp_stdio;
 pub mod norm;
 pub mod notes;
 pub mod search;

@@ -13,8 +13,10 @@ use std::process::ExitCode;
 use clap::{Args, Parser, Subcommand};
 use pbrain_lab::capture::{capture_proposal, promote_proposal};
 use pbrain_lab::doctor::{run_doctor, IssueCode};
+use pbrain_lab::mcp_stdio;
 use pbrain_lab::notes::NoteType;
 use pbrain_lab::search::{envelope_to_json, search_evidence};
+use pbrain_lab::shim::build_mcp_server_with_roots;
 use pbrain_lab::parse_note;
 use serde_json::json;
 
@@ -38,6 +40,8 @@ enum Cmd {
     Capture(CaptureArgs),
     /// Promouvoir une proposal en note active.
     Promote(PromoteArgs),
+    /// Démarre le serveur MCP stdio (Ruling Z, D22).
+    Mcp(McpArgs),
 }
 
 #[derive(Subcommand)]
@@ -130,6 +134,16 @@ struct PromoteArgs {
     json: bool,
 }
 
+#[derive(Args)]
+struct McpArgs {
+    /// Racine du dépôt (résolution des ancres).
+    #[arg(long)]
+    root: PathBuf,
+    /// Dossier de notes.
+    #[arg(long)]
+    notes: PathBuf,
+}
+
 fn main() -> ExitCode {
     let cli = Cli::parse();
     ExitCode::from(run(cli))
@@ -144,6 +158,7 @@ fn run(cli: Cli) -> u8 {
         Cmd::Doctor(a) => cmd_doctor(&a),
         Cmd::Capture(a) => cmd_capture(&a),
         Cmd::Promote(a) => cmd_promote(&a),
+        Cmd::Mcp(a) => cmd_mcp(&a),
     }
 }
 
@@ -369,6 +384,20 @@ fn cmd_promote(args: &PromoteArgs) -> u8 {
         }
         Err(e) => {
             eprintln!("pbrain: promotion impossible — {}", e);
+            2
+        }
+    }
+}
+
+/// `mcp` : démarre le serveur MCP stdio (Ruling Z, D22). Le cœur pur est
+/// [`pbrain_lab::shim::McpServer`] ; cet adaptateur ne fait que brancher le
+/// transport stdin/stdout. 0 si la boucle se termine proprement.
+fn cmd_mcp(args: &McpArgs) -> u8 {
+    let server = build_mcp_server_with_roots(args.root.clone(), args.notes.clone());
+    match mcp_stdio::run_stdio(&server) {
+        Ok(()) => 0,
+        Err(e) => {
+            eprintln!("pbrain: erreur transport MCP — {}", e);
             2
         }
     }
