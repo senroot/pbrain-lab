@@ -56,7 +56,7 @@
 
 ## 5. Corpus gelé (graine + hash)
 
-- **Graine aléatoire :** ⟨seed⟩ (doit être fijée avant le run).
+- **Graine aléatoire :** 97443068 (doit être fijée avant le run).
 - **Hash du corpus :** `blake3:ac7101d42cc8cdc89365aefeeca874536ff7f2c0610ad1952f1c82935978d7ac` du corpus d'évaluation gelé.
 
 ---
@@ -105,5 +105,5 @@ fois ; un second échec conduit à **NO-GO** par défaut (règle D18).
 > En signant, l'opérateur attache ce gabarit comme référence **figée** de la
 > Phase 1 et s'engage à ne lancer aucun run avant cette signature.
 
-- **Opérateur :** Amadou Diawara — signature : ⟨en attente corpus⟩ — date : ⟨en attente corpus⟩
-- **Relecteur indépendant :** Claude — signature : ⟨en attente corpus⟩ — date : ⟨en attente corpus⟩
+- **Opérateur :** Amadou Diawara — signature : en attente — date : 2026-12-28
+- **Relecteur indépendant :** Claude — signature : en attente — date : 2026-12-28
