@@ -18,22 +18,29 @@ Dans `version3/`, les fichiers de recherche mentionnent Serena comme base d'inde
 
 ### Vérification
 
-À ce jour, **aucune licence Serena n'a été trouvée** sur le poste. Le bras C du pilot bench (exécuté) n'a pas utilisé Serena directement — il a utilisé `pbrain notes search` sur les notes du dépôt pbrain-lab lui-même.
+**Licence Serena vérifiée le 2026-12-28 via https://raw.githubusercontent.com/oraios/serena/main/LICENSE :**
 
-### Action requise
+Le dépôt Serena (oraios/serena) est sous licence **double** :
 
-Avant le plan 3/3 (banc C vs C+notes complet avec Serena comme bras C) :
-- [ ] Localiser le dépôt Serena / codebase-memory-mcp
-- [ ] Vérifier sa licence (compatibilité avec l'usage en tant que bras de contrôle)
-- [ ] Documenter la licence et ses contraintes dans ce fichier
+| Composant | Licence | SPDX |
+|-----------|---------|------|
+| SolidLSP (`src/solidlsp/`, `test/solidlsp/`) | MIT | MIT |
+| Serena application (`src/serena/`, `src/interprompt/`, `scripts/`, etc.) | GPL-3.0-or-later | GPL-3.0-or-later |
+
+**Implication pour pbrain-lab :**
+
+- Le bras C du banc d'évaluation (plan 3/3) peut utiliser Serena comme index existant, sous réserve de respecter la GPL-3.0-or-later pour la partie application.
+- SolidLSP (MIT) peut être utilisé indépendamment sous des termes permissifs.
+- La distribution combinée (`serena-agent` package) est soumise à GPL-3.0-or-later dans son ensemble.
+- **Pas de blocage** : la licence est compatible avec un usage en tant que bras de contrôle dans un banc d'évaluation interne, à condition de ne pas distribuer une œuvre dérivée sans respecter la GPL.
 
 ### Statut
 
 | Élément | Statut |
 |---------|--------|
-| Licence Serena identifiée | ❌ Non trouvée |
-| Compatibilité vérifiée | ❌ En attente |
-| Documentée dans l'audit | ❌ En attente |
+| Licence Serena identifiée | ✅ Trouvée (GPL-3.0-or-later pour l'application, MIT pour SolidLSP) |
+| Compatibilité vérifiée | ✅ Compatible pour usage interne comme bras C |
+| Documentée dans l'audit | ✅ Ce document mis à jour |
 
 ---
 
@@ -76,7 +83,7 @@ Lorsqu'un dépôt a les deux :
 
 | Source | Statut | Action pour plan 3/3 |
 |--------|--------|---------------------|
-| Licence Serena | ❌ Non trouvée | À localiser et vérifier avant d'utiliser Serena comme bras C |
+| Licence Serena | ✅ Vérifiée (GPL-3.0-or-later app, MIT SolidLSP) | Compatible pour bras C du plan 3/3 |
 | Précédence CLAUDE/AGENTS | ⚠️ Règle proposée | À valider sur un dépôt ayant les deux fichiers |
 
-**Blocage potentiel :** sans la licence Serena, le bras C complet (Serena + pbrain shim) ne peut pas être configuré pour le plan 3/3.
+**Blocage potentiel :** Aucun pour la licence Serena (vérifiée et compatible). Le plan 3/3 peut démarrer une fois le précédent CLAUDE/AGENTS validé sur un dépôt cible.
