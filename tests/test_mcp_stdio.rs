@@ -79,7 +79,7 @@ fn mcp_stdio_smoke_initialize_then_tools_list_then_call() {
     assert_eq!(envelope["contract_version"], "response-v0.1");
     assert_eq!(envelope["status"], "VERIFIED_AT_READ");
     // unknowns ne doit JAMAIS être vide (§5.3 / invariant I4).
-    assert!(envelope["unknowns"].as_array().map_or(false, |u| !u.is_empty()), "unknowns non vides");
+    assert!(envelope["unknowns"].as_array().is_some_and(|u| !u.is_empty()), "unknowns non vides");
     // Le fixture a une note `decision` active sur src/auth → au moins un hit.
     let results = envelope["results"].as_array().expect("results[]");
     assert!(!results.is_empty(), "au moins un résultat pour 'authentification'");

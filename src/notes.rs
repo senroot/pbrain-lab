@@ -189,7 +189,7 @@ fn yaml_to_json(value: &serde_yaml::Value) -> serde_json::Value {
             for (k, v) in map {
                 let key = match k {
                     serde_yaml::Value::String(s) => s.clone(),
-                    other => yaml_to_json(&other).to_string(),
+                    other => yaml_to_json(other).to_string(),
                 };
                 obj.insert(key, yaml_to_json(v));
             }

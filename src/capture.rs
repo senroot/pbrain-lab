@@ -137,7 +137,7 @@ fn is_traversal(text: &str) -> bool {
 
 /// Sérialisation snake_case d'un [`NoteType`] (ex. `Gotcha` → `"gotcha"`).
 fn note_type_str(ntype: NoteType) -> String {
-    serde_json::to_value(&ntype)
+    serde_json::to_value(ntype)
         .ok()
         .and_then(|v| v.as_str().map(String::from))
         .unwrap_or_default()

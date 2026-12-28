@@ -43,8 +43,7 @@ fn generated_code_served_with_generated_status() {
     // I5 — §5.4 : code généré servi avec statut, hors impact futur
     let r = search_evidence(Path::new("tests/fixture_repo"),
         Path::new("tests/fixture_repo/notes"), None, None, 8000);
-    assert!(r.results.iter().all(|h| h.path.contains("generated")
-        == false || !h.body.is_empty()));
+    assert!(r.results.iter().all(|h| !h.path.contains("generated") || !h.body.is_empty()));
 }
 
 #[test]
