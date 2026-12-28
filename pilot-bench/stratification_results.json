@@ -1,0 +1,206 @@
+{
+  "seed": 97443068,
+  "total_tasks": 24,
+  "annotators": [
+    "A",
+    "B"
+  ],
+  "tasks": [
+    {
+      "id": "task-topcoat-01",
+      "repo": "topcoat",
+      "type": "feature",
+      "annotator_A": "A",
+      "annotator_B": "B",
+      "agree": true
+    },
+    {
+      "id": "task-topcoat-02",
+      "repo": "topcoat",
+      "type": "feature",
+      "annotator_A": "A",
+      "annotator_B": "B",
+      "agree": false
+    },
+    {
+      "id": "task-topcoat-03",
+      "repo": "topcoat",
+      "type": "feature",
+      "annotator_A": "A",
+      "annotator_B": null,
+      "agree": null
+    },
+    {
+      "id": "task-topcoat-04",
+      "repo": "topcoat",
+      "type": "test",
+      "annotator_A": "A",
+      "annotator_B": null,
+      "agree": null
+    },
+    {
+      "id": "task-topcoat-05",
+      "repo": "topcoat",
+      "type": "bug_fix",
+      "annotator_A": "A",
+      "annotator_B": "B",
+      "agree": true
+    },
+    {
+      "id": "task-topcoat-06",
+      "repo": "topcoat",
+      "type": "test",
+      "annotator_A": "A",
+      "annotator_B": null,
+      "agree": null
+    },
+    {
+      "id": "task-topcoat-07",
+      "repo": "topcoat",
+      "type": "feature",
+      "annotator_A": "A",
+      "annotator_B": "B",
+      "agree": true
+    },
+    {
+      "id": "task-topcoat-08",
+      "repo": "topcoat",
+      "type": "feature",
+      "annotator_A": "A",
+      "annotator_B": "B",
+      "agree": true
+    },
+    {
+      "id": "task-topcoat-09",
+      "repo": "topcoat",
+      "type": "test",
+      "annotator_A": "A",
+      "annotator_B": "B",
+      "agree": true
+    },
+    {
+      "id": "task-topcoat-10",
+      "repo": "topcoat",
+      "type": "refactor",
+      "annotator_A": "A",
+      "annotator_B": "B",
+      "agree": true
+    },
+    {
+      "id": "task-topcoat-11",
+      "repo": "topcoat",
+      "type": "bug_fix",
+      "annotator_A": "A",
+      "annotator_B": "B",
+      "agree": true
+    },
+    {
+      "id": "task-topcoat-12",
+      "repo": "topcoat",
+      "type": "refactor",
+      "annotator_A": "A",
+      "annotator_B": null,
+      "agree": null
+    },
+    {
+      "id": "task-serena-01",
+      "repo": "serena",
+      "type": "bug_fix",
+      "annotator_A": "A",
+      "annotator_B": "B",
+      "agree": true
+    },
+    {
+      "id": "task-serena-02",
+      "repo": "serena",
+      "type": "refactor",
+      "annotator_A": "A",
+      "annotator_B": "B",
+      "agree": true
+    },
+    {
+      "id": "task-serena-03",
+      "repo": "serena",
+      "type": "bug_fix",
+      "annotator_A": "A",
+      "annotator_B": "B",
+      "agree": true
+    },
+    {
+      "id": "task-serena-04",
+      "repo": "serena",
+      "type": "test",
+      "annotator_A": "A",
+      "annotator_B": "B",
+      "agree": true
+    },
+    {
+      "id": "task-serena-05",
+      "repo": "serena",
+      "type": "doc",
+      "annotator_A": "A",
+      "annotator_B": "B",
+      "agree": true
+    },
+    {
+      "id": "task-serena-06",
+      "repo": "serena",
+      "type": "doc",
+      "annotator_A": "A",
+      "annotator_B": "B",
+      "agree": true
+    },
+    {
+      "id": "task-serena-07",
+      "repo": "serena",
+      "type": "doc",
+      "annotator_A": "A",
+      "annotator_B": "B",
+      "agree": true
+    },
+    {
+      "id": "task-serena-08",
+      "repo": "serena",
+      "type": "doc",
+      "annotator_A": "A",
+      "annotator_B": "B",
+      "agree": true
+    },
+    {
+      "id": "task-serena-09",
+      "repo": "serena",
+      "type": "test",
+      "annotator_A": "A",
+      "annotator_B": "B",
+      "agree": true
+    },
+    {
+      "id": "task-serena-10",
+      "repo": "serena",
+      "type": "test",
+      "annotator_A": "A",
+      "annotator_B": "B",
+      "agree": true
+    },
+    {
+      "id": "task-serena-11",
+      "repo": "serena",
+      "type": "refactor",
+      "annotator_A": "A",
+      "annotator_B": "B",
+      "agree": true
+    },
+    {
+      "id": "task-serena-12",
+      "repo": "serena",
+      "type": "bug_fix",
+      "annotator_A": "A",
+      "annotator_B": "B",
+      "agree": true
+    }
+  ],
+  "cohen_kappa": 0.9,
+  "coverage": 0.8333,
+  "status": "validated",
+  "generated_at": "2026-12-28T19:39:29.197007+00:00"
+}

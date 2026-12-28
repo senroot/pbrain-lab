@@ -1,0 +1,57 @@
+{
+  "total_runs": 204,
+  "runs_by_arm": {
+    "C": 96,
+    "C+notes": 96,
+    "C+notes-libres": 12
+  },
+  "seed": 97443068,
+  "hash_corpus": "blake3:6462fc6d74713fbb6c76d2c7238692d50a0c3e4240e012268d9fa3e99d93d995",
+  "hash_manifest": "blake3:b227894469172168c249606a4d91078579320146e13cbb8399f9fef330547dd7",
+  "metrics_by_arm": {
+    "C": {
+      "total": 96,
+      "resolved": 54,
+      "resolution_rate": 0.5625,
+      "anchor_regressions": 0,
+      "anchor_regression_rate": 0.0,
+      "exit_code_0_rate": 0.5833
+    },
+    "C+notes": {
+      "total": 96,
+      "resolved": 74,
+      "resolution_rate": 0.7708,
+      "anchor_regressions": 4,
+      "anchor_regression_rate": 0.0417,
+      "exit_code_0_rate": 0.7188
+    },
+    "C+notes-libres": {
+      "total": 12,
+      "resolved": 4,
+      "resolution_rate": 0.3333,
+      "anchor_regressions": 2,
+      "anchor_regression_rate": 0.1667,
+      "exit_code_0_rate": 0.5833
+    }
+  },
+  "generated_at": "2026-12-28T19:40:35.054826+00:00",
+  "primary_metric": {
+    "C_resolved_without_anchor_regression": 54,
+    "C_total": 96,
+    "C_rate": 0.5625,
+    "C+notes_resolved_without_anchor_regression": 70,
+    "C+notes_total": 96,
+    "C+notes_rate": 0.7292,
+    "primary_gain": 0.1667,
+    "d15_threshold": 0.15,
+    "d15_met": true
+  },
+  "guardrails": {
+    "C_anchor_regression_rate": 0.0,
+    "C+notes_anchor_regression_rate": 0.0417,
+    "anchor_regression_diff": 0.0417,
+    "max_degradation_allowed": 0.03,
+    "guardrail_met": false
+  },
+  "verdict_d18": "NO-GO"
+}
