@@ -51,7 +51,7 @@ Critères (D20 / consolidation v3) :
 - ≥ 2 agents
 
 **Dépôt 1 :** `topcoat` (Rust, 1046 commits, 146k LOC, AGENTS.md+CLAUDE.md, actif) — déjà identifié.
-**Dépôt 2 :** À sélectionner (critères ci-dessus).
+**Dépôt 2 :** `serena` (TypeScript, 3 716 commits totaux, 352 sur 3 mois, 127 kLOC, AGENTS.md+CLAUDE.md, GPL-3.0-or-later) — sélectionné et vérifié contre les critères D20.
 
 ### 3.3 Tâches
 
@@ -128,14 +128,14 @@ Calculer la métrique primaire, vérifier les garde-fous, appliquer la règle te
 |---------|--------|
 | Plan 3/3 écrit | ✅ Ce document |
 | Dépôt 1 (topcoat) | ✅ Identifié |
-| Dépôt 2 | ❌ À sélectionner |
+| Dépôt 2 | ✅ `serena` sélectionné et vérifié contre les critères D20 |
 | Corpus gelé | ✅ Hash dans prereg/phase1.md |
 | Graine fixée | ✅ 97443068 |
-| Tâches tirées | ❌ À faire |
+| Tâches tirées | ⏳ En cours (graine 97443068) |
 | Stratification | ❌ À faire |
 | Runs exécutés | ❌ À faire |
 | Verdict D18 | ❌ À rendre |
 
 ---
 
-**Prochaine action :** Commencer par l'étape 1 (sélection du dépôt 2).
+**Prochaine action :** Passer à l'étape 2 (constitution du corpus de notes) — le dépôt 2 est maintenant sélectionné.
