@@ -11,7 +11,7 @@ anchors:
     ref: "notes/decision-d20-scope.md"
     normalizer: "norm-v0"
     on_change: "request_review"
-    hash: "blake3:ac7101d42cc8cdc89365aefeeca874536ff7f2c0610ad1952f1c82935978d7ac"
+    hash: "blake3:345f4ddd86b6bd7160bf7f2f52a1d46f35611f0bdc5f83c4132ac43518b8134f"
 owner: "senroot"
 check:
   kind: "manual_review"

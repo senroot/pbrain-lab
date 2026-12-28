@@ -12,7 +12,7 @@ anchors:
     ref: "contracts/note.schema.json"
     normalizer: "norm-v0"
     on_change: "request_review"
-    hash: "blake3:placeholder_hash_here"
+    hash: "blake3:bc331ac15cffc698a88822ac12f3e651ffa0c9d735a9ae8500ba822407385cd2"
 owner: "senroot"
 check:
   kind: "manual_review"

@@ -57,7 +57,7 @@
 ## 5. Corpus gelé (graine + hash)
 
 - **Graine aléatoire :** 97443068 (doit être fijée avant le run).
-- **Hash du corpus :** `blake3:ac7101d42cc8cdc89365aefeeca874536ff7f2c0610ad1952f1c82935978d7ac` du corpus d'évaluation gelé.
+- **Hash du corpus :** `blake3:6462fc6d74713fbb6c76d2c7238692d50a0c3e4240e012268d9fa3e99d93d995` du corpus d'évaluation gelé.
 
 ---
 
