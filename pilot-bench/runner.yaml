@@ -1,0 +1,71 @@
+# Configuration du runner pbrain-lab — Plan 3/3
+# Versions épinglées pour reproductibilité (D21)
+
+schema: eval-runner-v0.1
+generated_at: "2026-12-28T19:25:00Z"
+
+# Versions épinglées
+rust_toolchain: "1.85.0"
+edition: "2021"
+
+# Dépendances clés (de Cargo.lock au commit 0cf3e64)
+dependencies:
+  blake3: "1.8.9"
+  clap: "4.6.7"
+  jsonschema: "0.67.0"
+  tree-sitter: "0.27.3"
+  proptest: "1.12.0"
+
+# Dépôts cibles
+repos:
+  - name: "topcoat"
+    path: "/home/senroot/Documents/RUST/TOPCOAT"
+    language: "rust"
+  - name: "serena"
+    path: "/home/senroot/Documents/RUST/serena"
+    language: "typescript"
+
+# Bras d'évaluation
+arms:
+  - id: "C"
+    description: "Index existant (Serena) seul, sans notes pbrain"
+    tools: ["serena_index"]
+  - id: "C+notes"
+    description: "Index Serena + shim pbrain search_evidence avec notes ancrées"
+    tools: ["serena_index", "pbrain_search_evidence"]
+  - id: "C+notes-libres"
+    description: "Même corps de notes, sans ancres ni statut (contrôle placebo)"
+    tools: ["serena_index", "pbrain_search_evidence_no_anchors"]
+
+# Configuration des runs
+runs_per_task: 2
+repetitions: 2
+total_main_runs: 96  # 24 tâches × 2 bras × 2 répétitions
+total_placebo_runs: 12  # 12 tâches × 1 bras × 1 répétition
+
+# Codes de sortie
+exit_codes:
+  0: "OK — tâche résolue sans régression d'ancre"
+  1: "Constats bloquants (anchor_missing, etc.)"
+  2: "Erreur d'usage ou E/S"
+
+# Seuil D15
+d15:
+  primary_gain_min: 0.15  # 15% de gain sur la métrique primaire
+  guardrail_degradation_max: 0.03  # 3 points de dégradation max
+
+# Règle D18 (ternaire)
+d18:
+  zones:
+    GO: "critère primaire atteint et garde-fous respectés"
+    NO-GO: "critère primaire manqué ou garde-fou violé"
+    INCONCLUSIF: "résultat dans la zone grise ou run invalide — relance autorisée une fois"
+
+# Graine aléatoire
+seed: 97443068
+
+# Hash du corpus gelé
+hash_corpus: "blake3:6462fc6d74713fbb6c76d2c7238692d50a0c3e4240e012268d9fa3e99d93d995"
+
+# Hash du manifeste
+hash_manifest: "blake3:b227894469172168c249606a4d91078579320146e13cbb8399f9fef330547dd7"
