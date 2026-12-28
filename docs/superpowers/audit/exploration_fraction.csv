@@ -1,0 +1,3 @@
+session_file,read_calls,write_calls,context_edits,total_tool_calls,exploration_fraction
+2026-12-27T20-25-17-703Z_01a2b92d-d277-7396-a84d-ae70d1bfa8f1.jsonl,0,0,0,0,0.0
+2026-12-27T20-46-15-224Z_01a2b941-02b5-759e-8eab-ad6c071e34af.jsonl,0,0,30,0,1.0
