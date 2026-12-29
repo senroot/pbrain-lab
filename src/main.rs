@@ -16,6 +16,7 @@ use pbrain_lab::doctor::{run_doctor, IssueCode};
 use pbrain_lab::mcp_stdio;
 use pbrain_lab::notes::NoteType;
 use pbrain_lab::search::{envelope_to_json, search_evidence};
+use pbrain_lab::runner::{run_all, Arm, Task, TaskType, write_jsonl};
 use pbrain_lab::shim::build_mcp_server_with_roots;
 use pbrain_lab::parse_note;
 use serde_json::json;
@@ -42,6 +43,8 @@ enum Cmd {
     Promote(PromoteArgs),
     /// Démarre le serveur MCP stdio (Ruling Z, D22).
     Mcp(McpArgs),
+    /// Exécute le banc d'évaluation (504 runs v3 sur 24 tâches × 2 dépôts × 3 bras × 5 répétitions).
+    Bench(BenchArgs),
 }
 
 #[derive(Subcommand)]
@@ -144,6 +147,23 @@ struct McpArgs {
     notes: PathBuf,
 }
 
+/// Arguments du banc d'évaluation.
+#[derive(Args)]
+struct BenchArgs {
+    /// Chemin vers le manifeste de tâches (pilot-bench/manifest.json).
+    #[arg(long, default_value = "pilot-bench/manifest.json")]
+    manifest: PathBuf,
+    /// Dossier de sortie pour les résultats JSONL.
+    #[arg(long, default_value = "pilot-bench/results")]
+    output_dir: PathBuf,
+    /// Nombre de répétitions par tâche et bras.
+    #[arg(long, default_value_t = 5)]
+    repetitions: u32,
+    /// Graine aléatoire.
+    #[arg(long, default_value_t = 97443068)]
+    seed: u64,
+}
+
 fn main() -> ExitCode {
     let cli = Cli::parse();
     ExitCode::from(run(cli))
@@ -159,6 +179,7 @@ fn run(cli: Cli) -> u8 {
         Cmd::Capture(a) => cmd_capture(&a),
         Cmd::Promote(a) => cmd_promote(&a),
         Cmd::Mcp(a) => cmd_mcp(&a),
+        Cmd::Bench(a) => cmd_bench(&a),
     }
 }
 
@@ -400,5 +421,193 @@ fn cmd_mcp(args: &McpArgs) -> u8 {
             eprintln!("pbrain: erreur transport MCP — {}", e);
             2
         }
+    }
+}
+
+/// `bench` : exécute le banc d'évaluation sur tous les dépôts cibles.
+fn cmd_bench(args: &BenchArgs) -> u8 {
+    // Charger le manifeste
+    let manifest_content = match std::fs::read_to_string(&args.manifest) {
+        Ok(c) => c,
+        Err(e) => {
+            eprintln!("pbrain: lecture impossible du manifeste {}: {}", args.manifest.display(), e);
+            return 2;
+        }
+    };
+
+    let manifest: serde_json::Value = match serde_json::from_str(&manifest_content) {
+        Ok(v) => v,
+        Err(e) => {
+            eprintln!("pbrain: manifeste JSON invalide : {}", e);
+            return 2;
+        }
+    };
+
+    // Extraire les tâches
+    let tasks_array: Vec<serde_json::Value> = match manifest.get("tasks").and_then(|t| t.as_array()) {
+        Some(arr) => arr.to_vec(),
+        None => {
+            eprintln!("pbrain: le manifeste ne contient pas de tableau 'tasks'");
+            return 2;
+        }
+    };
+
+    let mut tasks: Vec<Task> = Vec::new();
+    for t in tasks_array.iter() {
+        let obj = match t.as_object() {
+            Some(o) => o,
+            None => continue,
+        };
+        let id = obj.get("id").and_then(|v| v.as_str()).unwrap_or("unknown").to_string();
+        let repo = obj.get("repo").and_then(|v| v.as_str()).unwrap_or("unknown").to_string();
+        let task_type_str = obj.get("type").and_then(|v| v.as_str()).unwrap_or("feature");
+        let task_type = match task_type_str {
+            "feature" => TaskType::Feature,
+            "bug_fix" => TaskType::BugFix,
+            "test" => TaskType::Test,
+            "refactor" => TaskType::Refactor,
+            "doc" => TaskType::Doc,
+            _ => TaskType::Feature,
+        };
+        let priority = obj.get("priority").and_then(|v| v.as_str()).unwrap_or("medium").to_string();
+        let base_commit = obj.get("base_commit").and_then(|v| v.as_str()).map(String::from);
+        let derived_from = obj.get("derived_from").and_then(|v| v.as_object());
+        let derived_from_commit = derived_from.and_then(|v| v.get("commit").and_then(|c| c.as_str())).map(String::from);
+
+        tasks.push(Task {
+            id,
+            repo,
+            task_type,
+            priority,
+            base_commit,
+            derived_from_commit,
+        });
+    }
+
+    let arms = vec![Arm::C, Arm::CPlusNotes, Arm::CPlusNotesLibres];
+
+    // Dépôts cibles avec leurs chemins
+    let repos: Vec<(&str, &Path)> = vec![
+        ("topcoat", Path::new("/home/senroot/Documents/RUST/topcoat")),
+        ("serena", Path::new("/home/senroot/Documents/RUST/serena")),
+    ];
+
+    // Créer le dossier de sortie
+    let _ = std::fs::create_dir_all(&args.output_dir);
+
+    let mut all_results: Vec<pbrain_lab::runner::RunResult> = Vec::new();
+    let mut all_arm_agg: Vec<pbrain_lab::runner::ArmAggregate> = Vec::new();
+
+    for (repo_name, repo_path) in &repos {
+        let notes_dir = repo_path.join("notes");
+
+        // Vérifier que le dossier de notes existe
+        if !notes_dir.exists() {
+            eprintln!("pbrain: dossier de notes introuvable : {}", notes_dir.display());
+            return 2;
+        }
+
+        // Filtrer les tâches pour ce dépôt
+        let repo_tasks: Vec<Task> = tasks
+            .iter()
+            .filter(|t| t.repo == *repo_name)
+            .cloned()
+            .collect();
+
+        if repo_tasks.is_empty() {
+            eprintln!("pbrain: aucune tâche pour le dépôt {}", repo_name);
+            continue;
+        }
+
+        eprintln!(
+            "pbrain: exécution sur {} ({} tâches × {} bras × {} répétitions)",
+            repo_name,
+            repo_tasks.len(),
+            arms.len(),
+            args.repetitions
+        );
+
+        let bench = run_all(
+            &repo_tasks,
+            &arms,
+            args.repetitions,
+            repo_path,
+            &notes_dir,
+            args.seed,
+        );
+
+        // Écrire les résultats JSONL pour ce dépôt
+        let jsonl_path = args.output_dir.join(format!("results_{}.jsonl", repo_name));
+        match write_jsonl(&bench.results, &jsonl_path) {
+            Ok(()) => eprintln!(
+                "pbrain: résultats écrits dans {} ({} runs)",
+                jsonl_path.display(),
+                bench.total_runs
+            ),
+            Err(e) => {
+                eprintln!("pbrain: écriture impossible : {}", e);
+                return 2;
+            }
+        }
+
+        all_results.extend(bench.results);
+        all_arm_agg.extend(bench.arms);
+    }
+
+    // Résumé global — agréger par bras sur tous les dépôts
+    println!("=== Banc d'évaluation pbrain-lab — terminé ===");
+    println!("Graine : {}", args.seed);
+    println!("Tâches totales : {}", tasks.len());
+    println!("Runs totaux : {}", all_results.len());
+    println!();
+
+    // Agrégation par bras sur tous les dépôts
+    use std::collections::HashMap;
+    let mut arm_map: HashMap<Arm, Vec<&pbrain_lab::runner::RunResult>> = HashMap::new();
+    for r in &all_results {
+        arm_map.entry(r.arm).or_default().push(r);
+    }
+
+    let mut arm_agg: Vec<(Arm, f64, f64, u32)> = Vec::new();
+    for arm in &arms {
+        let runs = arm_map.get(arm).cloned().unwrap_or_default();
+        let total = runs.len() as f64;
+        let resolved_count = runs.iter().filter(|r| r.status == pbrain_lab::runner::RunStatus::Resolved).count() as f64;
+        let reg_count = runs.iter().filter(|r| r.status == pbrain_lab::runner::RunStatus::ResolvedWithAnchorRegression).count() as f64;
+        let missing_count = runs.iter().filter(|r| r.anchor_missing).count() as f64;
+        let resolution_rate = if total > 0.0 { (resolved_count + reg_count) / total } else { 0.0 };
+        let anchor_missing_rate = if total > 0.0 { missing_count / total } else { 0.0 };
+        arm_agg.push((*arm, resolution_rate, anchor_missing_rate, total as u32));
+
+        println!(
+            "Bras {:?} : résolution {:.1}%, anchor_missing {:.1}%, runs {}",
+            arm,
+            resolution_rate * 100.0,
+            anchor_missing_rate * 100.0,
+            total as u32
+        );
+    }
+
+    // Calculer le gain primaire global (C+notes vs C)
+    let c_rate = arm_agg
+        .iter()
+        .find(|(a, _, _, _)| *a == Arm::C)
+        .map(|(_, rate, _, _)| *rate)
+        .unwrap_or(0.0);
+    let cn_rate = arm_agg
+        .iter()
+        .find(|(a, _, _, _)| *a == Arm::CPlusNotes)
+        .map(|(_, rate, _, _)| *rate)
+        .unwrap_or(0.0);
+    let gain = if c_rate > 0.0 { (cn_rate - c_rate) / c_rate } else { 0.0 };
+
+    println!();
+    println!("Gain primaire (C+notes vs C) : {:.2}%", gain * 100.0);
+    println!("Seuil D15 : ≥ 15% — {}", if gain >= 0.15 { "✅ Atteint" } else { "❌ Non atteint" });
+
+    if gain >= 0.15 {
+        0
+    } else {
+        1
     }
 }

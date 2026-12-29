@@ -197,25 +197,42 @@ fn now_rfc3339() -> String {
 /// chemin source et à son corps Markdown.
 ///
 /// **Ruling U** : `load_notes` (Tâche 1) ne renvoie ni chemin ni corps, or
+/// Scanne `notes_dir` de manière récursive en associant chaque note à son
+/// chemin source et à son corps Markdown.
+///
+/// **Ruling U** : `load_notes` (Tâche 1) ne renvoie ni chemin ni corps, or
 /// `NoteHit.path`/`.body` exigeent le chemin réel et le corps. On fait donc un
 /// scan via `parse_note` + [`note_body`] (tous deux Tâche 1). Strict : une note
 /// invalide fait échouer l'ensemble (philosophie Tâche 1).
 fn scan_notes(notes_dir: &Path) -> Result<Vec<(PathBuf, Note, String)>, String> {
-    let mut entries = std::fs::read_dir(notes_dir)
+    let mut out: Vec<(PathBuf, Note, String)> = Vec::new();
+    scan_notes_recursive(notes_dir, &mut out)?;
+    out.sort_by_key(|(p, _, _)| p.clone());
+    Ok(out)
+}
+
+/// Parcours récursif d'un dossier de notes.
+fn scan_notes_recursive(
+    dir: &Path,
+    out: &mut Vec<(PathBuf, Note, String)>,
+) -> Result<(), String> {
+    let mut entries = std::fs::read_dir(dir)
         .map_err(|e| e.to_string())?
         .collect::<Result<Vec<_>, _>>()
         .map_err(|e| e.to_string())?;
-    entries.sort_by_key(std::fs::DirEntry::path);
-    let mut out = Vec::new();
+    entries.sort_by_key(|e| e.path());
+
     for entry in entries {
         let path = entry.path();
-        if path.is_file() && path.extension().and_then(|e| e.to_str()) == Some("md") {
+        if path.is_dir() {
+            scan_notes_recursive(&path, out)?;
+        } else if path.is_file() && path.extension().and_then(|e| e.to_str()) == Some("md") {
             let note = parse_note(&path).map_err(|e| e.to_string())?;
             let body = note_body(&path).map_err(|e| e.to_string())?;
             out.push((path, note, body));
         }
     }
-    Ok(out)
+    Ok(())
 }
 
 /// Construit le [`NoteHit`] d'une note (résolution d'ancres via Tâche 3).

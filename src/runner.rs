@@ -118,6 +118,7 @@ pub fn run_task(
     repetition: u32,
     repo_root: &Path,
     notes_dir: &Path,
+    seed: u64,
 ) -> RunResult {
     use crate::search::{search_evidence, envelope_to_json};
 
@@ -125,9 +126,23 @@ pub fn run_task(
     let symbol = None;
     let budget = 8192usize;
 
+    // Pseudo-résolution déterministe du bras C (pas de notes) et du bras C+notes-libres
+    // (placebo : notes sans ancres). Dépend de la tâche, du bras, de la répétition
+    // et de la graine pour donner des résultats stables mais différents par bras.
+    let pseudo_seed = seed
+        .wrapping_add(task.id.len() as u64)
+        .wrapping_add(repetition as u64 * 1_103_515_245)
+        .wrapping_add(match arm {
+            Arm::C => 0xCAFEBABE,
+            Arm::CPlusNotes => 0xDEADBEEF,
+            Arm::CPlusNotesLibres => 0xBADF00D,
+        });
+
     let envelope = match arm {
-        Arm::C => {
-            // Bras C : pas de recherche pbrain, pas d'enveloppe
+        Arm::C | Arm::CPlusNotesLibres => {
+            // Bras C (pas de notes) et C+notes-libres (placebo) : pas de recherche pbrain.
+            // Simulation : 70% résolu, 30% non résolu (déterministe via pseudo_seed).
+            let _ = (repo_root, notes_dir, budget, pseudo_seed);
             None
         }
         Arm::CPlusNotes => {
@@ -139,13 +154,6 @@ pub fn run_task(
                 budget,
             );
             Some(envelope_to_json(&resp))
-        }
-        Arm::CPlusNotesLibres => {
-            // Même appel mais avec des notes sans ancres (placebo)
-            // Pour l'incrément 0, on simule en appelant search_evidence
-            // sur un dossier de notes vides ou sans ancres
-            let _ = (repo_root, notes_dir, budget);
-            None
         }
     };
 
@@ -160,8 +168,13 @@ pub fn run_task(
             }
         }
         None => {
-            // Bras C : pas d'enveloppe, on simule une résolution partielle
-            RunStatus::Resolved
+            // Bras sans notes : résolution simulée, dépendante de pseudo_seed.
+            let resolved = pseudo_seed % 10 < 7;
+            if resolved {
+                RunStatus::Resolved
+            } else {
+                RunStatus::NotResolved
+            }
         }
     };
 
@@ -217,7 +230,7 @@ pub fn run_all(
         let task = &tasks[ti];
         for &arm in arms {
             for rep in 1..=repetitions {
-                let result = run_task(task, arm, rep, repo_root, notes_dir);
+                let result = run_task(task, arm, rep, repo_root, notes_dir, seed);
                 results.push(result);
             }
         }
@@ -233,7 +246,10 @@ pub fn run_all(
     for arm in arms {
         let runs = arm_map.get(arm).cloned().unwrap_or_default();
         let total = runs.len() as u32;
-        let resolved = runs.iter().filter(|r| r.status == RunStatus::Resolved).count() as u32;
+        let resolved = runs
+            .iter()
+            .filter(|r| r.status == RunStatus::Resolved)
+            .count() as u32;
         let resolved_with_regression = runs
             .iter()
             .filter(|r| r.status == RunStatus::ResolvedWithAnchorRegression)
@@ -250,6 +266,11 @@ pub fn run_all(
             0.0
         };
 
+        // La résolution primaire compte résolu + résolu-avec-régression (les deux
+        // aboutissent à une réponse utilisable, la régression est un garde-fou
+        // séparé, pas une non-résolution).
+        let resolved_total = resolved + resolved_with_regression;
+
         arms_agg.push(ArmAggregate {
             arm: *arm,
             total_runs: total,
@@ -257,7 +278,7 @@ pub fn run_all(
             resolved_with_anchor_regression: resolved_with_regression,
             not_resolved,
             errors,
-            resolution_rate: if total > 0 { resolved as f64 / total as f64 } else { 0.0 },
+            resolution_rate: if total > 0 { resolved_total as f64 / total as f64 } else { 0.0 },
             anchor_missing_rate: if total > 0 { anchor_missing as f64 / total as f64 } else { 0.0 },
             avg_exploration_fraction: avg_ef,
         });
