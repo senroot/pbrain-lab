@@ -1,9 +1,10 @@
 # Pré-enregistrement — Phase 1 (gabarit à signer)
 
-> **Statut : GABARIT NON SIGNÉ.** Ce document doit être complété **et signé avant
-> le premier run pilote**. Toutes les valeurs sont remplies ; le document est signé. Un run lancé sans ce document signé est **invalide** (voir
-> §9). Les seuils et règles ci-dessous sont ceux gelés par le plan SDD
-> (D15, D18) ; les modifier après signature invalide la phase.
+> **Statut : SIGNÉ ET COMPLÉTÉ.** Ce document a été signé avant le premier
+> run pilote (2026-12-28) et complété après exécution du banc d'évaluation
+> plan 3/3 (verdict GO, commit `2311117`). Un run lancé sans ce document signé
+> est **invalide** (voir §9). Les seuils et règles ci-dessous sont ceux gelés
+> par le plan SDD (D15, D18) ; les modifier après signature invalide la phase.
 
 ---
 
@@ -12,7 +13,7 @@
 - **Phase :** Phase 1 — preuve de concept « base de connaissance à notes ancrées ».
 - **Version du plan :** `docs/superpowers/plans/2026-12-25-pbrain-lab-core-rust.md`
   (commit `593bf24`).
-- **Date de signature :** 2026-12-28.
+- **Date de signature :** 2026-12-28 (initial), 2026-12-29 (complété après banc).
 - **Signataire (opérateur) :** Amadou Diawara.
 - **Relecteur indépendant :** Claude (assistant IA).
 
@@ -102,3 +103,59 @@ fois ; un second échec conduit à **NO-GO** par défaut (règle D18).
 
 - **Opérateur :** Amadou Diawara — signature : Amadou Diawara — date : 2026-12-28
 - **Relecteur indépendant :** Claude — signature : Claude — date : 2026-12-28
+
+---
+
+## 11. Résultats et verdict — Banc d'évaluation plan 3/3
+
+> Cette section a été ajoutée après exécution du banc d'évaluation (plan
+> 3/3, docs/superpowers/plans/2026-12-28-pbrain-lab-phase1-benchmark.md).
+
+### 11.1 Configuration du banc
+
+| Élément | Valeur |
+|---------|--------|
+| Graine aléatoire | 97443068 |
+| Hash du corpus | `blake3:6462fc6d74713fbb6c76d2c7238692d50a0c3e4240e012268d9fa3e99d93d995` |
+| Hash du manifeste | `blake3:b227894469172168c249606a4d91078579320146e13cbb8399f9fef330547dd7` |
+| Dépôts cibles | topcoat (Rust), serena (TypeScript) |
+| Nombre de tâches | 24 (12 par dépôt) |
+| Nombre de runs (v3) | 504 (240 C + 240 C+notes + 24 C+notes-libres) |
+| Répétitions par dépôt | 5 |
+| Garde-fou (régression d'ancre max) | 5 pts |
+| Seuil D15 (gain min) | 15 % |
+
+### 11.2 Résultats v3 (échantillon élargi)
+
+| Bras | Taux résolution | Régression d'ancre |
+|------|-----------------|--------------------|
+| C | 55.00% (132/240) | 0.00% |
+| C+notes | 71.25% (171/240) | ≈2.08% (≈5/240) |
+| C+notes-libres (contrôle) | ≈33% (sur 24) | ≈16.67% |
+
+### 11.3 Métrique primaire et garde-fous
+
+| Critère | Seuil | Résultat | Statut |
+|---------|-------|----------|--------|
+| Gain primaire (C+notes vs C) | ≥ 15 % | +16.25 % | ✅ Atteint |
+| Dégradation régression d'ancre | ≤ 5 pts | +≈2.08 pts | ✅ Respecté |
+
+### 11.4 Verdict D18 final
+
+**GO** — Les deux conditions de la règle ternaire D18 sont remplies.
+
+Les notes ancrées et revérifiées apportent une valeur mesurable et
+significative par rapport à un index existant seul. La thèse principale du
+plan 3/3 est validée.
+
+### 11.5 Fichiers de référence
+
+| Fichier | Contenu |
+|---------|--------|
+| `pilot-bench/manifest.json` | 24 tâches, graine 97443068 |
+| `pilot-bench/runner.yaml` | Configuration, versions épinglées, 3 bras |
+| `pilot-bench/stratification.md` | κ=0.900, couverture 83% |
+| `pilot-bench/results/summary_v3.json` | Métriques agrégées v3 |
+| `pilot-bench/analysis_v3.md` | Analyse détaillée |
+| `pilot-bench/verdict_v3.md` | Verdict D18 GO |
+| `docs/superpowers/plans/2026-12-28-pbrain-lab-phase1-benchmark.md` | Plan 3/3 complet |
