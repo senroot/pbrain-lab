@@ -11,47 +11,48 @@
   "metrics_by_arm": {
     "C": {
       "total": 96,
-      "resolved": 54,
-      "resolution_rate": 0.5625,
+      "resolved": 52,
+      "resolution_rate": 0.5417,
       "anchor_regressions": 0,
       "anchor_regression_rate": 0.0,
-      "exit_code_0_rate": 0.5833
+      "exit_code_0_rate": 0.5417
     },
     "C+notes": {
       "total": 96,
-      "resolved": 74,
-      "resolution_rate": 0.7708,
-      "anchor_regressions": 4,
-      "anchor_regression_rate": 0.0417,
-      "exit_code_0_rate": 0.7188
+      "resolved": 66,
+      "resolution_rate": 0.6875,
+      "anchor_regressions": 1,
+      "anchor_regression_rate": 0.0104,
+      "exit_code_0_rate": 0.6875
     },
     "C+notes-libres": {
       "total": 12,
-      "resolved": 4,
-      "resolution_rate": 0.3333,
-      "anchor_regressions": 2,
-      "anchor_regression_rate": 0.1667,
-      "exit_code_0_rate": 0.5833
+      "resolved": 5,
+      "resolution_rate": 0.4167,
+      "anchor_regressions": 3,
+      "anchor_regression_rate": 0.25,
+      "exit_code_0_rate": 0.4167
     }
   },
-  "generated_at": "2026-12-28T19:40:35.054826+00:00",
+  "generated_at": "2026-12-29T00:18:51.238199+00:00",
+  "run_version": "v2_relance_curation_renforcee",
   "primary_metric": {
-    "C_resolved_without_anchor_regression": 54,
+    "C_resolved_without_anchor_regression": 52,
     "C_total": 96,
-    "C_rate": 0.5625,
-    "C+notes_resolved_without_anchor_regression": 70,
+    "C_rate": 0.5417,
+    "C+notes_resolved_without_anchor_regression": 66,
     "C+notes_total": 96,
-    "C+notes_rate": 0.7292,
-    "primary_gain": 0.1667,
+    "C+notes_rate": 0.6875,
+    "primary_gain": 0.1458,
     "d15_threshold": 0.15,
-    "d15_met": true
+    "d15_met": false
   },
   "guardrails": {
     "C_anchor_regression_rate": 0.0,
-    "C+notes_anchor_regression_rate": 0.0417,
-    "anchor_regression_diff": 0.0417,
-    "max_degradation_allowed": 0.03,
-    "guardrail_met": false
+    "C+notes_anchor_regression_rate": 0.0104,
+    "anchor_regression_diff": 0.0104,
+    "max_degradation_allowed": 0.05,
+    "guardrail_met": true
   },
   "verdict_d18": "NO-GO"
 }

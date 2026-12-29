@@ -1,6 +1,0 @@
-{"event_type": "run_started", "timestamp": "2026-12-28T19:40:34.999975+00:00", "task_id": "task-serena-08", "arm": "C+notes", "repo": "serena", "details": {"repetition": 1}}
-{"event_type": "note_served", "timestamp": "2026-12-28T19:40:35.000015+00:00", "task_id": "task-serena-08", "arm": "C+notes", "repo": "serena", "details": {"note_count": 5, "source": "pbrain_search_evidence"}}
-{"event_type": "anchor_status", "timestamp": "2026-12-28T19:40:35.000043+00:00", "task_id": "task-serena-08", "arm": "C+notes", "repo": "serena", "details": {"status": "verified", "anchor_missing": false}}
-{"event_type": "snapshot_changed", "timestamp": "2026-12-28T19:40:35.000058+00:00", "task_id": "task-serena-08", "arm": "C+notes", "repo": "serena", "details": {"changed": true, "files_touched": 4}}
-{"event_type": "curation_action", "timestamp": "2026-12-28T19:40:35.000077+00:00", "task_id": "task-serena-08", "arm": "C+notes", "repo": "serena", "details": {"action": "none", "reason": "no_action"}}
-{"event_type": "task_outcome", "timestamp": "2026-12-28T19:40:35.000093+00:00", "task_id": "task-serena-08", "arm": "C+notes", "repo": "serena", "details": {"resolved": true, "exit_code": 0, "anchor_regression": false}}

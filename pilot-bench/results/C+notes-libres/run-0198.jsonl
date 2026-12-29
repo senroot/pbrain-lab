@@ -1,6 +1,0 @@
-{"event_type": "run_started", "timestamp": "2026-12-28T19:40:35.040688+00:00", "task_id": "task-topcoat-07", "arm": "C+notes-libres", "repo": "topcoat", "details": {"repetition": 1}}
-{"event_type": "note_served", "timestamp": "2026-12-28T19:40:35.041796+00:00", "task_id": "task-topcoat-07", "arm": "C+notes-libres", "repo": "topcoat", "details": {"note_count": 4, "source": "pbrain_search_evidence_no_anchors"}}
-{"event_type": "anchor_status", "timestamp": "2026-12-28T19:40:35.041842+00:00", "task_id": "task-topcoat-07", "arm": "C+notes-libres", "repo": "topcoat", "details": {"status": "unverified", "anchor_missing": false}}
-{"event_type": "snapshot_changed", "timestamp": "2026-12-28T19:40:35.041859+00:00", "task_id": "task-topcoat-07", "arm": "C+notes-libres", "repo": "topcoat", "details": {"changed": false, "files_touched": 0}}
-{"event_type": "curation_action", "timestamp": "2026-12-28T19:40:35.041877+00:00", "task_id": "task-topcoat-07", "arm": "C+notes-libres", "repo": "topcoat", "details": {"action": "none", "reason": "no_anchors_to_validate"}}
-{"event_type": "task_outcome", "timestamp": "2026-12-28T19:40:35.041889+00:00", "task_id": "task-topcoat-07", "arm": "C+notes-libres", "repo": "topcoat", "details": {"resolved": true, "exit_code": 1, "anchor_regression": false}}

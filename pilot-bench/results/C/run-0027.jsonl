@@ -1,6 +1,0 @@
-{"event_type": "run_started", "timestamp": "2026-12-28T19:40:34.600806+00:00", "task_id": "task-topcoat-07", "arm": "C", "repo": "serena", "details": {"repetition": 2}}
-{"event_type": "note_served", "timestamp": "2026-12-28T19:40:34.600843+00:00", "task_id": "task-topcoat-07", "arm": "C", "repo": "serena", "details": {"note_count": 0, "source": "serena_index_only"}}
-{"event_type": "anchor_status", "timestamp": "2026-12-28T19:40:34.600862+00:00", "task_id": "task-topcoat-07", "arm": "C", "repo": "serena", "details": {"status": "none", "anchor_missing": false}}
-{"event_type": "snapshot_changed", "timestamp": "2026-12-28T19:40:34.600881+00:00", "task_id": "task-topcoat-07", "arm": "C", "repo": "serena", "details": {"changed": false, "files_touched": 0}}
-{"event_type": "curation_action", "timestamp": "2026-12-28T19:40:34.600903+00:00", "task_id": "task-topcoat-07", "arm": "C", "repo": "serena", "details": {"action": "none", "reason": "no_notes_available"}}
-{"event_type": "task_outcome", "timestamp": "2026-12-28T19:40:34.600921+00:00", "task_id": "task-topcoat-07", "arm": "C", "repo": "serena", "details": {"resolved": false, "exit_code": 1, "anchor_regression": false}}
