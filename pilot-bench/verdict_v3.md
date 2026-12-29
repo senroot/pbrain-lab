@@ -1,5 +1,13 @@
 # Verdict D18 — Relance plan 3/3 (v3, échantillon élargi, GO)
 
+> **Avertissement de reproductibilité ajouté après revue du code :** ce verdict
+> est un résultat archivé, pas une preuve vérifiée du bénéfice produit par la
+> mémoire persistante. `src/runner.rs` décrit une simulation (aucun agent
+> n'exécute les tâches); le pré-enregistrement reconnaît que le relecteur
+> n'était pas indépendant. Les métriques des résumés et analyses v3 présentent
+> aussi des écarts. Ne pas interpréter le GO ci-dessous comme validation du but
+> principal de continuité d'intention après compactage.
+
 > **Date :** 2026-12-29  
 > **Version :** v3 (échantillon élargi, 5 répétitions par dépôt, 504 runs)  
 > **Graine :** 97443068  

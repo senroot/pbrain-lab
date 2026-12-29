@@ -76,16 +76,54 @@ pub fn handle_message(server: &McpServer, msg: &Value) -> Option<Value> {
         "notifications/initialized" => None,
         // Ping : réponse vide.
         "ping" => id.map(|id| ok_response(id, json!({}))),
-        // Liste des outils : un seul outil, `search_evidence` (D22).
+        // Recherche d'évidence et mémoire durable portable.
         "tools/list" => id.map(|id| {
             ok_response(
                 id,
                 json!({
-                    "tools": [{
-                        "name": "search_evidence",
-                        "description": shim::TOOL_SCHEMA,
-                        "inputSchema": shim::search_evidence_input_schema()
-                    }]
+                    "tools": [
+                        {
+                            "name": "search_evidence",
+                            "description": shim::TOOL_SCHEMA,
+                            "inputSchema": shim::search_evidence_input_schema()
+                        },
+                        {
+                            "name": "memory_recall",
+                            "description": "Load the compact, persistent project objective, constraints, decisions, current state, and next steps before starting or resuming work. MCP cannot detect context compaction automatically.",
+                            "inputSchema": {
+                                "type": "object",
+                                "properties": {
+                                    "budget_bytes": {"type": "integer", "minimum": 256, "description": "Maximum recall payload size in bytes."}
+                                },
+                                "additionalProperties": false
+                            }
+                        },
+                        {
+                            "name": "memory_propose",
+                            "description": "Validate and save a proposed complete project-memory document without changing the active memory. Show it to the user and obtain explicit approval before calling memory_apply.",
+                            "inputSchema": {
+                                "type": "object",
+                                "properties": {
+                                    "memory": {"type": "object", "description": "Complete pbrain-memory-v1 document."}
+                                },
+                                "required": ["memory"],
+                                "additionalProperties": false
+                            }
+                        },
+                        {
+                            "name": "memory_apply",
+                            "description": "Apply a previously reviewed memory proposal only after the user explicitly approved it in this interaction. Set user_approved=true only after that approval.",
+                            "inputSchema": {
+                                "type": "object",
+                                "properties": {
+                                    "proposal_id": {"type": "string"},
+                                    "user_approved": {"type": "boolean"}
+                                },
+                                "required": ["proposal_id", "user_approved"],
+                                "additionalProperties": false
+                            }
+                        }
+                    ]
                 }),
             )
         }),
@@ -178,14 +216,22 @@ mod tests {
     }
 
     #[test]
-    fn tools_list_expose_search_evidence_avec_schema() {
+    fn tools_list_expose_search_and_memory_tools() {
         let msg = json!({ "jsonrpc": "2.0", "id": 2, "method": "tools/list" });
         let resp = handle_message(&server(), &msg).expect("réponse requise");
-        let tools = resp["result"]["tools"].as_array().expect("tableau d'outils");
-        assert_eq!(tools.len(), 1);
-        assert_eq!(tools[0]["name"], "search_evidence");
-        assert!(tools[0]["inputSchema"].is_object());
-        assert_eq!(tools[0]["inputSchema"]["type"], "object");
+        let tools = resp["result"]["tools"]
+            .as_array()
+            .expect("tableau d'outils");
+        assert_eq!(tools.len(), 4);
+        for name in [
+            "search_evidence",
+            "memory_recall",
+            "memory_propose",
+            "memory_apply",
+        ] {
+            let tool = tools.iter().find(|t| t["name"] == name).expect(name);
+            assert_eq!(tool["inputSchema"]["type"], "object");
+        }
     }
 
     #[test]

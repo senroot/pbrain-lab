@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pbrain-lab.local/contracts/memory.schema.json",
+  "title": "pbrain durable project memory (pbrain-memory-v1)",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "objective",
+    "success_criteria",
+    "constraints",
+    "decisions",
+    "current_state",
+    "progress",
+    "next_steps",
+    "open_questions"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": { "const": "pbrain-memory-v1" },
+    "objective": { "$ref": "#/$defs/entry" },
+    "success_criteria": { "$ref": "#/$defs/entries" },
+    "constraints": { "$ref": "#/$defs/entries" },
+    "decisions": { "$ref": "#/$defs/entries" },
+    "current_state": { "$ref": "#/$defs/entry" },
+    "progress": { "$ref": "#/$defs/entries" },
+    "next_steps": { "$ref": "#/$defs/entries" },
+    "open_questions": { "$ref": "#/$defs/entries" }
+  },
+  "$defs": {
+    "entries": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/entry" }
+    },
+    "entry": {
+      "type": "object",
+      "required": ["text", "status", "source", "updated_at"],
+      "additionalProperties": false,
+      "properties": {
+        "text": { "type": "string", "minLength": 1 },
+        "status": {
+          "type": "string",
+          "enum": ["confirmed", "hypothesis", "proposed"]
+        },
+        "source": { "type": "string", "minLength": 1 },
+        "updated_at": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}

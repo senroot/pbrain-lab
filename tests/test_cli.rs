@@ -62,6 +62,38 @@ fn bad_usage_exits_2() {
     assert_eq!(out.status.code(), Some(2));
 }
 
+#[test]
+fn memory_init_validate_and_recall_work_from_cli() {
+    let root = std::env::temp_dir().join(format!(
+        "pbrain-cli-memory-{}",
+        chrono::Utc::now().timestamp_nanos_opt().unwrap()
+    ));
+    let root_arg = root.to_string_lossy().to_string();
+    let init = bin()
+        .args(["memory", "init", "--root", &root_arg])
+        .output()
+        .expect("pbrain memory init");
+    assert_eq!(init.status.code(), Some(0));
+
+    let validate = bin()
+        .args(["memory", "validate", "--root", &root_arg])
+        .output()
+        .expect("pbrain memory validate");
+    assert_eq!(validate.status.code(), Some(0));
+
+    let recall = bin()
+        .args(["memory", "recall", "--root", &root_arg])
+        .output()
+        .expect("pbrain memory recall");
+    assert_eq!(recall.status.code(), Some(0));
+    let json: serde_json::Value = serde_json::from_slice(&recall.stdout).unwrap();
+    assert!(json["objective"]["text"]
+        .as_str()
+        .unwrap()
+        .contains("définir"));
+    let _ = std::fs::remove_dir_all(root);
+}
+
 /// Remonte récursivement tous les chemins de clés (feuilles) d'une table TOML.
 fn collect_key_paths(value: &toml::Value, prefix: &str, out: &mut Vec<String>) {
     if let Some(table) = value.as_table() {

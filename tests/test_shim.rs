@@ -2,10 +2,9 @@
 use pbrain_lab::shim::{build_mcp_server, tool_schema_bytes, TOOL_SCHEMA};
 
 #[test]
-fn exposes_exactly_one_tool() {
-    // D22 : surface MVP = search_evidence seul (lecture seule)
+fn exposes_search_and_persistent_memory_tools() {
     let server = build_mcp_server();
-    assert_eq!(server.tool_count(), 1);
+    assert_eq!(server.tool_count(), 4);
 }
 
 #[test]
@@ -18,6 +17,9 @@ fn tool_description_is_a_prompt() {
 #[test]
 fn schema_budget_within_600_tokens() {
     // D22 : proxy 2400 octets ≈ 600 tokens (tokenizer réel en CI phase 3)
-    assert!(tool_schema_bytes() <= 2400,
-        "schéma trop gros: {} octets", tool_schema_bytes());
+    assert!(
+        tool_schema_bytes() <= 2400,
+        "schéma trop gros: {} octets",
+        tool_schema_bytes()
+    );
 }
