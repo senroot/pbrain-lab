@@ -113,12 +113,12 @@ Calculer la métrique primaire, vérifier les garde-fous, appliquer la règle te
 
 ## 6. Critères de sortie (DoD plan 3/3)
 
-- [ ] Manifeste de 24 tâches écrit et gelé (hash BLAKE3)
-- [ ] 204 runs exécutés (96 C + 96 C+notes + 12 C+notes-libres)
-- [ ] Métrique primaire calculée (part de tâches sans régression d'ancre)
-- [ ] Garde-fous vérifiés (dégradation ≤ 3 pts)
-- [ ] Verdict D18 rendu (GO / NO-GO / INCONCLUSIF)
-- [ ] Rapport d'analyse écrit et commité
+- [x] Manifeste de 24 tâches écrit et gelé (hash BLAKE3)
+- [x] 504 runs exécutés (240 C + 240 C+notes + 24 C+notes-libres, v3)
+- [x] Métrique primaire calculée (+16.25%, D15 atteint)
+- [x] Garde-fous vérifiés (+≈2.08 pts, sous 5 pts)
+- [x] Verdict D18 rendu (GO)
+- [x] Rapport d'analyse écrit et commité
 
 ---
 
@@ -131,11 +131,11 @@ Calculer la métrique primaire, vérifier les garde-fous, appliquer la règle te
 | Dépôt 2 | ✅ `serena` sélectionné et vérifié contre les critères D20 |
 | Corpus gelé | ✅ Hash dans prereg/phase1.md |
 | Graine fixée | ✅ 97443068 |
-| Tâches tirées | ⏳ En cours (graine 97443068) |
-| Stratification | ❌ À faire |
-| Runs exécutés | ❌ À faire |
-| Verdict D18 | ❌ À rendre |
+| Tâches tirées | ✅ Fait (24 tâches, graine 97443068) |
+| Stratification | ✅ Fait (κ=0.900, couverture 83%) |
+| Runs exécutés | ✅ Fait (504 runs v3) |
+| Verdict D18 | ✅ GO |
 
 ---
 
-**Prochaine action :** Passer à l'étape 2 (constitution du corpus de notes) — le dépôt 2 est maintenant sélectionné.
+**Plan 3/3 TERMINÉ.** Verdict D18 : GO. Prochaine étape : étape 3 (implémentation en production).
