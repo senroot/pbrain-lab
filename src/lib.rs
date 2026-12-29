@@ -8,6 +8,7 @@ pub mod anchors;
 pub mod capture;
 pub mod doctor;
 pub mod mcp_stdio;
+pub mod memory;
 pub mod norm;
 pub mod notes;
 pub mod runner;
@@ -16,4 +17,3 @@ pub mod secrets;
 pub mod shim;
 
 pub use notes::{load_notes, parse_note, validate_note, Note, NoteError};
-pub use runner::{Arm, Task, TaskType, RunResult, ArmAggregate};

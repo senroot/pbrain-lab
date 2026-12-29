@@ -1,36 +1,16 @@
 # pbrain-lab
 
-**Squelette Rust pour notes ancrées et revérifiées** — validation de notes ancrées, ré-ancrage 3 étages, `doctor`, shim MCP `search_evidence`, chemin d'écriture durci.
+**Mémoire de travail persistante pour agents de code** — conserver l'intention utilisateur, les décisions et l'état d'avancement au-delà d'un changement de modèle ou d'un compactage de contexte. Les instructions de projet rappellent à l'agent de charger et maintenir cette mémoire; MCP et le CLI fournissent le rappel et le cycle de proposition/approbation.
 
 ## Objectif du projet
 
-### Thèse validée (6/6 relecteurs)
+### But principal
 
-Le brain ne vend pas la compréhension du projet, mais le **savoir non dérivable du code** ancré + les faits recalculables servis avec preuve et fraîcheur.
+Un agent frais doit pouvoir retrouver rapidement l'objectif défini par l'utilisateur, ses contraintes, les décisions confirmées, l'état du travail et la prochaine action — sans relire toute la conversation ni confondre une tâche secondaire avec le but principal.
 
-### Ce que pbrain-lab prouve ou réfute
+La mémoire durable est lisible et versionnée dans le dépôt. Elle ne contient pas de transcript brut ni de secrets. L'agent propose une mise à jour et l'utilisateur l'approuve avant qu'elle remplace la mémoire active. Les notes ancrées existantes restent disponibles pour le savoir de projet et la recherche d'évidence.
 
-Ce squelette existe pour **prouver ou réfuter** qu'il vaut la peine de servir des notes ancrées et revérifiées, **avant tout moteur de faits** (gel D20).
-
-- **Bras principal C+notes** : index existant + shim MCP stdio d'un seul outil `search_evidence` qui lit `notes/*.md`, vérifie les ancres à la lecture, et répond dans l'enveloppe §5.11.
-- **Bras de contrôle C+notes-libres** : mêmes corps de notes, **sans ancres ni statut**, injectés en continu. Isole la valeur de l'**ancrage** de la valeur du simple contenu.
-- **Règle de décision ternaire** : GO (≥ 15 % gain strate + ≥ 3 % global) / INCONCLUSIF / NO-GO (IC exclut gain 15 %).
-
-### Périmètre (gel D20)
-
-**Inclus dans l'incrément 0 :**
-- Validation de notes ancrées (schéma `note-v0.1`, enums gelés D21)
-- Ré-ancrage 3 étages (file, signature, body_normalized) avec hash BLAKE3
-- `doctor` : vérification des ancres, revue en retard, propositions en attente
-- Shim MCP lecture seule (`search_evidence`)
-- Chemin d'écriture durci (`capture` → `proposals/`, scan secrets, promotion git manuelle)
-
-**Exclus (déclencheurs de réexamen dans la consolidation D20) :**
-- SQLite, tree-sitter index complet, couche LLM
-- Écriture MCP (écriture = CLI uniquement)
-- Export committé, réseau, télémétrie
-- Identité persistante des symboles (régressée à hypothesis)
-- Contrats inter-langages `serves`/`consumes` (hypothèse H4)
+MCP ne sait pas détecter universellement le pourcentage de contexte restant ou un compactage. Le chemin portable repose donc sur les instructions `PBRAIN.md` et le rappel explicite au démarrage/reprise; les hooks propres à un CLI sont facultatifs.
 
 ## Architecture
 
@@ -44,8 +24,13 @@ Ce squelette existe pour **prouver ou réfuter** qu'il vaut la peine de servir d
   - `on_change` : `inform | request_review | block_ci | withdraw`
 
 - **`contracts/response.schema.json`** : enveloppe de réponse `response-v0.1`
-  - Champs requis : `snapshot_id, status, verified_at, coverage, unknowns, next_actions`
+  - Champs requis : `contract_version, status, verified_at, query, results, omitted_results, unknowns, next_actions`
   - `status` enum : `VERIFIED_AT_READ | SNAPSHOT_CHANGED | STALE | PARTIAL | INDEXING | ERROR | NOT_FOUND | AMBIGUOUS`
+
+- **`contracts/memory.schema.json`** : mémoire durable `pbrain-memory-v1`
+  - Objectif, critères de réussite, contraintes, décisions, état courant, progrès, prochaines étapes et questions ouvertes.
+  - Les entrées portent un statut (`confirmed`, `hypothesis`, `proposed`), une source et une date.
+  - Propositions séparées de la mémoire active; une approbation explicite est requise pour appliquer.
 
 - **`contracts/anchors-norm-v0.md`** : spec de normalisation `norm-v0`
   - `file` : BLAKE3 des octets bruts
@@ -63,6 +48,7 @@ src/
 ├── search.rs        # Recherche + enveloppe response-v0.1
 ├── doctor.rs        # Vérification des ancres + revue en retard
 ├── capture.rs       # Chemin d'écriture durci (proposals/)
+├── memory.rs        # Mémoire durable, rappel compact et workflow de propositions
 ├── secrets.rs       # Scan secrets (openai, aws, github, jwt, private_key)
 ├── norm.rs          # Normalisation tree-sitter (signature/body)
 ├── shim.rs          # Cœur MCP pur (McpServer, call_tool, tool_schema)
@@ -106,7 +92,7 @@ pbrain mcp --root <racine_du_repo> --notes <dossier_notes>
 
 Le serveur lit les requêtes JSON-RPC sur stdin et écrit les réponses sur stdout. Une seule ligne JSON par message (pas de couleur, pas de télémétrie).
 
-### Outil exposé
+### Outils exposés
 
 - **`search_evidence`** : recherche dans les notes ancrées. Paramètres :
   - `query` (string) : requête de recherche
@@ -114,6 +100,38 @@ Le serveur lit les requêtes JSON-RPC sur stdin et écrit les réponses sur stdo
   - `budget_bytes` (optionnel, défaut 8000) : budget de troncature
 
   Retourne l'enveloppe `response-v0.1` (voir `contracts/`).
+- **`memory_recall`** : rappel compact des objectifs, contraintes, décisions et état (`budget_bytes` optionnel).
+- **`memory_propose`** : valide et sauvegarde une proposition complète sans changer la mémoire active.
+- **`memory_apply`** : applique une proposition uniquement après approbation utilisateur explicite; le CLI offre aussi `memory approve`.
+
+### Initialiser et utiliser la mémoire
+
+```sh
+pbrain memory init --root .
+# Créer/éditer un candidat séparé après clarification de l'intention utilisateur
+cp memory/project.yaml /tmp/project-memory-proposed.yaml
+# éditer /tmp/project-memory-proposed.yaml, sans modifier la mémoire active
+pbrain memory validate --root .
+pbrain memory recall --root . --budget 6000
+pbrain memory propose --root . --file /tmp/project-memory-proposed.yaml
+pbrain memory show-proposal --root . <proposal-id>
+# Seulement après accord explicite de l'utilisateur :
+pbrain memory approve --root . <proposal-id> --confirm
+```
+
+Chaque entrée documente sa provenance et son statut :
+
+```yaml
+objective:
+  text: "Objectif confirmé par l'utilisateur"
+  status: confirmed
+  source: "user: demande explicite"
+  updated_at: "2026-12-29"
+```
+
+Le guide portable d'intégration est [`PBRAIN.md`](PBRAIN.md). Configurez le CLI
+pour le charger depuis ses instructions natives (par exemple `AGENTS.md`,
+`CLAUDE.md` ou équivalent). Les hooks automatiques sont facultatifs.
 
 ### Implémentation
 
@@ -147,7 +165,7 @@ cargo build --release
 ## Tests
 
 ```sh
-# Lancer tous les tests (49 tests, 0 warning)
+# Lancer tous les tests
 cargo test
 
 # Tests d'invariants (proptest)
@@ -157,22 +175,15 @@ cargo test test_invariants
 cargo test test_mcp_stdio
 ```
 
-## État du projet
+## État et limites
 
-### Incrément 0 : complet ✅
-
-- **9 tâches SDD** livrées (modèle de note, ancres, recherche, doctor, capture, secrets, norm, shim, invariants)
-- **DoD item 4** : transport MCP stdio implémenté (Ruling Z)
-- **49/49 tests verts**, 0 warning
-- **Auto-revue** : verdict Approved (0 Critical, 0 Important, 2 Mined)
-
-### Prochaines étapes
-
-1. **Signer `prereg/phase1.md`** (opérateur + relecteur indépendant) avant run pilote
-2. **Écrire le corpus de notes** depuis l'historique (pas en connaissant les tâches du banc)
-3. **Geler le corpus** par hash de commit (chaque note porte `derived_from.commit`)
-4. **Tirer les tâches** à graine aléatoire pré-enregistrée (D19)
-5. **Lancer le pilote** : 24 tâches × 2 dépôts × 2 répétitions = 96 runs principaux (D24)
+La mémoire durable et le rappel constituent le chemin de base; la compréhension
+architecturale du code reste approfondie par `search_evidence` et la lecture
+des fichiers cités. Le runner d'évaluation de `src/runner.rs` simule certains
+résultats et ne démontre pas à lui seul une réduction réelle des tokens ou du
+temps. Les résultats archivés dans `pilot-bench/` doivent être considérés
+comme des artefacts de recherche, pas comme une preuve de l'efficacité de la
+mémoire persistante.
 
 ## Références
 

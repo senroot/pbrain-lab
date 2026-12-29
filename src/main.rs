@@ -14,15 +14,23 @@ use clap::{Args, Parser, Subcommand};
 use pbrain_lab::capture::{capture_proposal, promote_proposal};
 use pbrain_lab::doctor::{run_doctor, IssueCode};
 use pbrain_lab::mcp_stdio;
+use pbrain_lab::memory::{
+    approve_proposal, initialize_memory, load_memory, propose_memory, read_proposal,
+    reject_proposal, render_recall, ProjectMemory,
+};
 use pbrain_lab::notes::NoteType;
+use pbrain_lab::parse_note;
 use pbrain_lab::search::{envelope_to_json, search_evidence};
 use pbrain_lab::runner::{run_all, Arm, Task, TaskType, write_jsonl};
 use pbrain_lab::shim::build_mcp_server_with_roots;
-use pbrain_lab::parse_note;
 use serde_json::json;
 
 #[derive(Parser)]
-#[command(name = "pbrain", version, about = "pbrain — cœur « notes-only » (Tâche 8)")]
+#[command(
+    name = "pbrain",
+    version,
+    about = "pbrain — mémoire de projet et savoir ancré"
+)]
 struct Cli {
     #[command(subcommand)]
     cmd: Cmd,
@@ -43,6 +51,8 @@ enum Cmd {
     Promote(PromoteArgs),
     /// Démarre le serveur MCP stdio (Ruling Z, D22).
     Mcp(McpArgs),
+    /// Mémoire durable du projet (propositions approuvées explicitement).
+    Memory(MemoryArgs),
     /// Exécute le banc d'évaluation (504 runs v3 sur 24 tâches × 2 dépôts × 3 bras × 5 répétitions).
     Bench(BenchArgs),
 }
@@ -164,6 +174,61 @@ struct BenchArgs {
     seed: u64,
 }
 
+/// Arguments de la mémoire durable du projet.
+#[derive(Args)]
+struct MemoryArgs {
+    #[command(subcommand)]
+    action: MemoryAction,
+}
+
+#[derive(Subcommand)]
+enum MemoryAction {
+    /// Crée une mémoire initiale à compléter avec l'utilisateur.
+    Init {
+        #[arg(long, default_value = ".")]
+        root: PathBuf,
+    },
+    /// Valide le fichier de mémoire durable.
+    Validate {
+        #[arg(long, default_value = ".")]
+        root: PathBuf,
+    },
+    /// Affiche le rappel compact destiné à un agent qui reprend le travail.
+    Recall {
+        #[arg(long, default_value = ".")]
+        root: PathBuf,
+        #[arg(long, default_value_t = 6000)]
+        budget: usize,
+    },
+    /// Propose un document complet sans modifier la mémoire active.
+    Propose {
+        #[arg(long, default_value = ".")]
+        root: PathBuf,
+        #[arg(long)]
+        file: PathBuf,
+    },
+    /// Applique une proposition après approbation explicite de l'utilisateur.
+    Approve {
+        #[arg(long, default_value = ".")]
+        root: PathBuf,
+        id: String,
+        #[arg(long)]
+        confirm: bool,
+    },
+    /// Rejette une proposition en la déplaçant dans l'archive des rejets.
+    Reject {
+        #[arg(long, default_value = ".")]
+        root: PathBuf,
+        id: String,
+    },
+    /// Affiche une proposition pour revue avant approbation.
+    ShowProposal {
+        #[arg(long, default_value = ".")]
+        root: PathBuf,
+        id: String,
+    },
+}
+
 fn main() -> ExitCode {
     let cli = Cli::parse();
     ExitCode::from(run(cli))
@@ -179,7 +244,66 @@ fn run(cli: Cli) -> u8 {
         Cmd::Capture(a) => cmd_capture(&a),
         Cmd::Promote(a) => cmd_promote(&a),
         Cmd::Mcp(a) => cmd_mcp(&a),
+        Cmd::Memory(a) => cmd_memory(a),
         Cmd::Bench(a) => cmd_bench(&a),
+    }
+}
+
+fn cmd_memory(args: MemoryArgs) -> u8 {
+    let result: Result<(), Box<dyn std::error::Error>> = (|| {
+        match args.action {
+            MemoryAction::Init { root } => {
+                let path = initialize_memory(&root)?;
+                println!("{}", json!({"initialized": true, "path": path}));
+            }
+            MemoryAction::Validate { root } => {
+                let memory = load_memory(&root)?;
+                println!(
+                    "{}",
+                    json!({"valid": true, "schema_version": memory.schema_version})
+                );
+            }
+            MemoryAction::Recall { root, budget } => {
+                let memory = load_memory(&root)?;
+                println!(
+                    "{}",
+                    serde_json::to_string(&render_recall(&memory, budget)?)?
+                );
+            }
+            MemoryAction::Propose { root, file } => {
+                let text = std::fs::read_to_string(&file)?;
+                let memory: ProjectMemory = serde_yaml::from_str(&text)?;
+                let path = propose_memory(&root, &memory)?;
+                println!(
+                    "{}",
+                    json!({
+                        "proposed": true,
+                        "path": path,
+                        "id": path.file_stem().unwrap_or_default().to_string_lossy(),
+                        "approval_required": true
+                    })
+                );
+            }
+            MemoryAction::Approve { root, id, confirm } => {
+                let path = approve_proposal(&root, &id, confirm)?;
+                println!("{}", json!({"approved": true, "path": path}));
+            }
+            MemoryAction::Reject { root, id } => {
+                let path = reject_proposal(&root, &id)?;
+                println!("{}", json!({"rejected": true, "path": path}));
+            }
+            MemoryAction::ShowProposal { root, id } => {
+                print!("{}", read_proposal(&root, &id)?);
+            }
+        }
+        Ok(())
+    })();
+    match result {
+        Ok(()) => 0,
+        Err(e) => {
+            eprintln!("pbrain: mémoire — {e}");
+            2
+        }
     }
 }
 
@@ -190,7 +314,11 @@ fn cmd_validate(args: &ValidateArgs) -> u8 {
     let read_dir = match std::fs::read_dir(&args.notes) {
         Ok(rd) => rd,
         Err(e) => {
-            eprintln!("pbrain: lecture impossible de {}: {}", args.notes.display(), e);
+            eprintln!(
+                "pbrain: lecture impossible de {}: {}",
+                args.notes.display(),
+                e
+            );
             return 2;
         }
     };
@@ -220,7 +348,10 @@ fn cmd_validate(args: &ValidateArgs) -> u8 {
         0
     } else {
         if args.json {
-            println!("{}", json!({"valid": false, "count": count, "errors": errors}));
+            println!(
+                "{}",
+                json!({"valid": false, "count": count, "errors": errors})
+            );
         } else {
             for e in &errors {
                 eprintln!("pbrain: note invalide — {}", e);
@@ -295,6 +426,7 @@ fn issue_code_str(code: &IssueCode) -> &'static str {
         IssueCode::ReviewOverdue => "review_overdue",
         IssueCode::StaleProposal => "stale_proposal",
         IssueCode::AgentsMasked => "agents_masked",
+        IssueCode::InvalidNotes => "invalid_notes",
     }
 }
 

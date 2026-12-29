@@ -1,14 +1,9 @@
-//! Tâche 7 — shim MCP `search_evidence` (lecture seule, D22).
+//! Shim MCP pour la recherche d'évidence et la mémoire durable du projet.
 //!
-//! Cœur **pur et testable** du shim : un serveur MCP n'exposant qu'un seul
-//! outil `search_evidence`, qui délègue à la logique pure de la Tâche 5
-//! (`search_evidence` + `envelope_to_json`). L'adaptateur de transport
-//! (JSON-RPC stdio fait main, ou `rmcp`) est une « couche fine » posée au-dessus
-//! de ce cœur — voir Ruling Z : `rmcp` 3.17.0 n'expose ni type `Server` ni
-//! `tool_count()` synchrone (`list_tools` est async et exige un
-//! `RequestContext`), le repli sanctionné par le plan s'applique donc.
+//! Le cœur est testable sans transport; JSON-RPC stdio reste une couche fine.
 //!
-//! **Aucun outil d'écriture** (D22) : surface MVP = `search_evidence` seul.
+//! Les mutations de mémoire sont d'abord des propositions validées. L'outil
+//! d'application exige une approbation explicite rapportée par l'agent.
 
 use std::path::PathBuf;
 
@@ -24,21 +19,23 @@ pub const TOOL_SCHEMA: &str = "Retrieve anchored, re-verified project knowledge 
 /// Erreurs du shim.
 #[derive(Debug)]
 pub enum ShimError {
-    /// Outil inconnu : D22 fige la surface MVP à `search_evidence` seul.
+    /// Outil inconnu.
     UnknownTool(String),
+    Memory(String),
 }
 
 impl std::fmt::Display for ShimError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
             ShimError::UnknownTool(name) => write!(f, "outil inconnu : {name}"),
+            ShimError::Memory(message) => write!(f, "mémoire : {message}"),
         }
     }
 }
 
 impl std::error::Error for ShimError {}
 
-/// Serveur MCP minimal : un seul outil `search_evidence` (lecture seule, D22).
+/// Serveur MCP minimal pour la recherche et la mémoire de projet.
 ///
 /// Ne détient que le nécessaire au cœur pur (noms d'outils + racines de
 /// recherche) ; les métadonnées d'outil (`TOOL_SCHEMA`, schéma d'entrée) sont
@@ -51,12 +48,12 @@ pub struct McpServer {
 }
 
 impl McpServer {
-    /// Nombre d'outils exposés (D22 : exactement un).
+    /// Nombre d'outils exposés par le serveur MCP.
     pub fn tool_count(&self) -> usize {
         self.tool_names.len()
     }
 
-    /// Délègue l'appel d'outil à la logique pure de la Tâche 5 (lecture seule).
+    /// Route les recherches et les opérations sur la mémoire durable.
     ///
     /// Mapping des arguments MCP → [`crate::search::search_evidence`] :
     /// `paths` → `query_paths` ; `query` → `symbol` (Tâche 5 n'a pas de
@@ -67,11 +64,57 @@ impl McpServer {
         if !self.tool_names.iter().any(|t| t == name) {
             return Err(ShimError::UnknownTool(name.to_string()));
         }
+        if name == "memory_recall" {
+            let budget = arguments
+                .get("budget_bytes")
+                .and_then(Value::as_u64)
+                .unwrap_or(6000)
+                .min(usize::MAX as u64) as usize;
+            let memory = crate::memory::load_memory(&self.repo_root)
+                .map_err(|e| ShimError::Memory(e.to_string()))?;
+            let recall = crate::memory::render_recall(&memory, budget)
+                .map_err(|e| ShimError::Memory(e.to_string()))?;
+            return serde_json::to_value(recall).map_err(|e| ShimError::Memory(e.to_string()));
+        }
+        if name == "memory_propose" {
+            let memory = arguments
+                .get("memory")
+                .cloned()
+                .ok_or_else(|| ShimError::Memory("argument `memory` requis".into()))?;
+            let memory: crate::memory::ProjectMemory =
+                serde_json::from_value(memory).map_err(|e| ShimError::Memory(e.to_string()))?;
+            let path = crate::memory::propose_memory(&self.repo_root, &memory)
+                .map_err(|e| ShimError::Memory(e.to_string()))?;
+            let id = path.file_stem().unwrap_or_default().to_string_lossy();
+            return Ok(json!({
+                "proposed": true,
+                "proposal_id": id,
+                "path": path,
+                "approval_required": true,
+                "instruction": "Présenter la proposition à l'utilisateur et attendre son accord explicite avant memory_apply."
+            }));
+        }
+        if name == "memory_apply" {
+            let id = arguments
+                .get("proposal_id")
+                .and_then(Value::as_str)
+                .ok_or_else(|| ShimError::Memory("argument `proposal_id` requis".into()))?;
+            let user_approved = arguments
+                .get("user_approved")
+                .and_then(Value::as_bool)
+                .unwrap_or(false);
+            let path = crate::memory::approve_proposal(&self.repo_root, id, user_approved)
+                .map_err(|e| ShimError::Memory(e.to_string()))?;
+            return Ok(json!({"approved": true, "path": path}));
+        }
         let query = arguments.get("query").and_then(Value::as_str);
-        let paths: Option<Vec<String>> = arguments
-            .get("paths")
-            .and_then(Value::as_array)
-            .map(|arr| arr.iter().filter_map(Value::as_str).map(String::from).collect());
+        let paths: Option<Vec<String>> =
+            arguments.get("paths").and_then(Value::as_array).map(|arr| {
+                arr.iter()
+                    .filter_map(Value::as_str)
+                    .map(String::from)
+                    .collect()
+            });
         let budget_bytes = arguments
             .get("budget_bytes")
             .and_then(Value::as_u64)
@@ -88,7 +131,7 @@ impl McpServer {
     }
 }
 
-/// Construit le serveur MCP avec le seul outil `search_evidence` (D22).
+/// Construit le serveur MCP pour le dépôt courant.
 ///
 /// `repo_root`/`notes_dir` par défaut : répertoire courant et `notes` ;
 /// l'adaptateur de transport (couche fine, Tâche 8 / DoD) peut les surcharger
@@ -103,7 +146,12 @@ pub fn build_mcp_server() -> McpServer {
 /// `search_evidence` lise les notes du dépôt ciblé par le CLI.
 pub fn build_mcp_server_with_roots(repo_root: PathBuf, notes_dir: PathBuf) -> McpServer {
     McpServer {
-        tool_names: vec!["search_evidence".to_string()],
+        tool_names: vec![
+            "search_evidence".to_string(),
+            "memory_recall".to_string(),
+            "memory_propose".to_string(),
+            "memory_apply".to_string(),
+        ],
         repo_root,
         notes_dir,
     }

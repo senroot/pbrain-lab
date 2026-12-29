@@ -120,7 +120,7 @@ pub fn run_task(
     notes_dir: &Path,
     seed: u64,
 ) -> RunResult {
-    use crate::search::{search_evidence, envelope_to_json};
+    use crate::search::{envelope_to_json, search_evidence};
 
     let query_paths: Option<Vec<String>> = None;
     let symbol = None;
@@ -146,13 +146,8 @@ pub fn run_task(
             None
         }
         Arm::CPlusNotes => {
-            let resp = search_evidence(
-                repo_root,
-                notes_dir,
-                query_paths.as_deref(),
-                symbol,
-                budget,
-            );
+            let resp =
+                search_evidence(repo_root, notes_dir, query_paths.as_deref(), symbol, budget);
             Some(envelope_to_json(&resp))
         }
     };
@@ -362,7 +357,6 @@ pub fn anchor_regression_delta(bench: &BenchResult) -> f64 {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::path::PathBuf;
 
     fn test_task(id: &str, repo: &str) -> Task {
         Task {
@@ -379,10 +373,7 @@ mod tests {
     fn test_arm_display() {
         assert_eq!(Arm::C.to_string(), "C");
         assert_eq!(Arm::CPlusNotes.to_string(), "C+notes");
-        assert_eq!(
-            Arm::CPlusNotesLibres.to_string(),
-            "C+notes-libres"
-        );
+        assert_eq!(Arm::CPlusNotesLibres.to_string(), "C+notes-libres");
     }
 
     #[test]

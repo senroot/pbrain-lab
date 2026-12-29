@@ -125,7 +125,14 @@ pub fn search_evidence(
     // Filtrage déterministe.
     let matched: Vec<(PathBuf, Note, String)> = scanned
         .into_iter()
-        .filter(|(_, note, body)| matches_query(note, body, query_paths, symbol))
+        .filter(|(_, note, body)| {
+            matches!(
+                note.status,
+                crate::notes::NoteStatus::Active
+                    | crate::notes::NoteStatus::NeedsReview
+                    | crate::notes::NoteStatus::Conflict
+            ) && matches_query(note, body, query_paths, symbol)
+        })
         .collect();
 
     // Classement déterministe : score décroissant, puis id croissant.
@@ -158,7 +165,10 @@ pub fn search_evidence(
         }
     }
 
-    let status = if omitted > 0 {
+    let has_unverified_results = hits
+        .iter()
+        .any(|hit| hit.anchor_status != AnchorFlag::Ok || hit.status != "active");
+    let status = if omitted > 0 || has_unverified_results {
         ResponseStatus::Partial
     } else if hits.is_empty() {
         ResponseStatus::NotFound
@@ -176,6 +186,11 @@ pub fn search_evidence(
         unknowns: vec![
             "la couverture ne vérifie que les ancres des notes, pas l'intégralité du dépôt (anchor-only)"
                 .to_string(),
+            if has_unverified_results {
+                "au moins une note servie est périmée, en conflit ou possède une ancre dégradée; ne pas la traiter comme une preuve vérifiée".to_string()
+            } else {
+                "le statut VERIFIED_AT_READ confirme les ancres des notes servies, pas l'exhaustivité ni la justesse de leur contenu".to_string()
+            },
         ],
         next_actions: vec![
             "les résultats sont des résumés ; lire les fichiers ancrés avant modification".to_string(),

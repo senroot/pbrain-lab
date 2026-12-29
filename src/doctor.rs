@@ -29,6 +29,8 @@ pub enum IssueCode {
     StaleProposal,
     /// `CLAUDE.md` existe et masque un `AGENTS.md` absent ou court (D9).
     AgentsMasked,
+    /// Les notes ne peuvent pas être lues ou validées.
+    InvalidNotes,
 }
 
 /// Constat unique détecté par `doctor`.
@@ -102,8 +104,20 @@ pub fn run_doctor(root: &Path, notes_dir: &Path, today: Option<NaiveDate>) -> Do
     let today = today.unwrap_or_else(|| Utc::now().date_naive());
     let mut issues = Vec::new();
 
-    let notes = load_notes(notes_dir).unwrap_or_default();
-    let notes_checked = notes.len();
+    let (notes, notes_checked) = match load_notes(notes_dir) {
+        Ok(notes) => {
+            let count = notes.len();
+            (notes, count)
+        }
+        Err(error) => {
+            issues.push(Issue {
+                code: IssueCode::InvalidNotes,
+                note_id: None,
+                message: format!("chargement/validation des notes impossible : {error}"),
+            });
+            (Vec::new(), 0)
+        }
+    };
 
     for note in &notes {
         for res in check_note_anchors(root, note) {
@@ -154,7 +168,10 @@ pub fn run_doctor(root: &Path, notes_dir: &Path, today: Option<NaiveDate>) -> Do
                     issues.push(Issue {
                         code: IssueCode::StaleProposal,
                         note_id: None,
-                        message: format!("proposition obsolète ({age_days} j) : {}", path.display()),
+                        message: format!(
+                            "proposition obsolète ({age_days} j) : {}",
+                            path.display()
+                        ),
                     });
                 }
             }

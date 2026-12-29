@@ -7,6 +7,7 @@
 //! transport est fait main au-dessus du cœur pur.
 
 use pbrain_lab::mcp_stdio::handle_message;
+use pbrain_lab::memory::{initialize_memory, load_memory, ProjectMemory};
 use pbrain_lab::shim::build_mcp_server_with_roots;
 use serde_json::{json, Value};
 use std::path::PathBuf;
@@ -52,17 +53,29 @@ fn mcp_stdio_smoke_initialize_then_tools_list_then_call() {
     let init = handle_message(&server, &initialize_msg(1)).expect("réponse initialize");
     assert_eq!(init["jsonrpc"], "2.0");
     assert_eq!(init["id"], 1);
-    assert!(init["result"]["serverInfo"]["name"].is_string(), "serverInfo.name");
-    assert!(init["result"]["capabilities"]["tools"].is_object(), "capabilities.tools");
+    assert!(
+        init["result"]["serverInfo"]["name"].is_string(),
+        "serverInfo.name"
+    );
+    assert!(
+        init["result"]["capabilities"]["tools"].is_object(),
+        "capabilities.tools"
+    );
 
     // 2. tools/list → expose `search_evidence` avec un inputSchema.
     let list = handle_message(&server, &tools_list_msg(2)).expect("réponse tools/list");
     let tools = list["result"]["tools"].as_array().expect("tools[]");
-    assert_eq!(tools.len(), 1, "exactement un outil");
-    let tool = &tools[0];
+    assert_eq!(tools.len(), 4, "recherche et outils de mémoire");
+    let tool = tools
+        .iter()
+        .find(|t| t["name"] == "search_evidence")
+        .unwrap();
     assert_eq!(tool["name"], "search_evidence");
     assert!(tool["description"].is_string(), "description présente");
-    assert_eq!(tool["inputSchema"]["type"], "object", "inputSchema type=object");
+    assert_eq!(
+        tool["inputSchema"]["type"], "object",
+        "inputSchema type=object"
+    );
 
     // 3. tools/call search_evidence → enveloppe §5.3 avec results.
     let call = handle_message(
@@ -77,17 +90,28 @@ fn mcp_stdio_smoke_initialize_then_tools_list_then_call() {
     let envelope: Value =
         serde_json::from_str(content[0]["text"].as_str().expect("text")).expect("enveloppe JSON");
     assert_eq!(envelope["contract_version"], "response-v0.1");
-    assert_eq!(envelope["status"], "VERIFIED_AT_READ");
+    assert_eq!(envelope["status"], "PARTIAL");
     // unknowns ne doit JAMAIS être vide (§5.3 / invariant I4).
-    assert!(envelope["unknowns"].as_array().is_some_and(|u| !u.is_empty()), "unknowns non vides");
+    assert!(
+        envelope["unknowns"]
+            .as_array()
+            .is_some_and(|u| !u.is_empty()),
+        "unknowns non vides"
+    );
     // Le fixture a une note `decision` active sur src/auth → au moins un hit.
     let results = envelope["results"].as_array().expect("results[]");
-    assert!(!results.is_empty(), "au moins un résultat pour 'authentification'");
+    assert!(
+        !results.is_empty(),
+        "au moins un résultat pour 'authentification'"
+    );
     assert!(results[0]["id"].is_string(), "hit.id présent");
     // Le fixture a une ancre avec hash obsolète (zéros) => Changed => Warning.
     // anchor_status est l'un des trois drapeaux (§5.11), jamais vide.
     let flag = results[0]["anchor_status"].as_str().expect("anchor_status");
-    assert!(matches!(flag, "ok" | "warning" | "broken"), "anchor_status inattendu: {flag}");
+    assert!(
+        matches!(flag, "ok" | "warning" | "broken"),
+        "anchor_status inattendu: {flag}"
+    );
 }
 
 #[test]
@@ -102,4 +126,98 @@ fn mcp_stdio_unknown_method_returns_error() {
     // jamais un panic.
     let resp = resp.expect("réponse même pour méthode inconnue");
     assert!(resp["error"].is_object(), "objet error présent : {}", resp);
+}
+
+#[test]
+fn memory_proposal_is_applied_only_after_explicit_approval() {
+    let root = std::env::temp_dir().join(format!(
+        "pbrain-mcp-memory-{}",
+        chrono::Utc::now().timestamp_nanos_opt().unwrap()
+    ));
+    initialize_memory(&root).unwrap();
+    let server = build_mcp_server_with_roots(root.clone(), root.join("notes"));
+
+    let recalled = handle_message(
+        &server,
+        &json!({
+            "jsonrpc": "2.0",
+            "id": 9,
+            "method": "tools/call",
+            "params": {
+                "name": "memory_recall",
+                "arguments": {"budget_bytes": 2048}
+            }
+        }),
+    )
+    .unwrap();
+    assert_eq!(recalled["result"]["isError"], false);
+    let recall: Value =
+        serde_json::from_str(recalled["result"]["content"][0]["text"].as_str().unwrap()).unwrap();
+    assert!(recall["objective"]["text"]
+        .as_str()
+        .unwrap()
+        .contains("définir"));
+
+    let mut proposed = ProjectMemory::empty();
+    proposed.objective.text = "Reprendre le travail sans relire tout le dépôt.".into();
+    let proposal = handle_message(
+        &server,
+        &json!({
+            "jsonrpc": "2.0",
+            "id": 10,
+            "method": "tools/call",
+            "params": {
+                "name": "memory_propose",
+                "arguments": {"memory": serde_json::to_value(&proposed).unwrap()}
+            }
+        }),
+    )
+    .unwrap();
+    assert_eq!(proposal["result"]["isError"], false);
+    let body: Value =
+        serde_json::from_str(proposal["result"]["content"][0]["text"].as_str().unwrap()).unwrap();
+    let id = body["proposal_id"].as_str().unwrap();
+    assert_ne!(
+        load_memory(&root).unwrap().objective.text,
+        proposed.objective.text
+    );
+
+    let denied = handle_message(
+        &server,
+        &json!({
+            "jsonrpc": "2.0",
+            "id": 11,
+            "method": "tools/call",
+            "params": {
+                "name": "memory_apply",
+                "arguments": {"proposal_id": id, "user_approved": false}
+            }
+        }),
+    )
+    .unwrap();
+    assert_eq!(denied["result"]["isError"], true);
+    assert_ne!(
+        load_memory(&root).unwrap().objective.text,
+        proposed.objective.text
+    );
+
+    let approved = handle_message(
+        &server,
+        &json!({
+            "jsonrpc": "2.0",
+            "id": 12,
+            "method": "tools/call",
+            "params": {
+                "name": "memory_apply",
+                "arguments": {"proposal_id": id, "user_approved": true}
+            }
+        }),
+    )
+    .unwrap();
+    assert_eq!(approved["result"]["isError"], false);
+    assert_eq!(
+        load_memory(&root).unwrap().objective.text,
+        proposed.objective.text
+    );
+    let _ = std::fs::remove_dir_all(root);
 }
