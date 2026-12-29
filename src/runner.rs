@@ -273,7 +273,6 @@ pub fn run_all(
             resolved_with_anchor_regression: resolved_with_regression,
             not_resolved,
             errors,
-<<<<<<< HEAD
             resolution_rate: if total > 0 { resolved_total as f64 / total as f64 } else { 0.0 },
             anchor_missing_rate: if total > 0 { anchor_missing as f64 / total as f64 } else { 0.0 },
             avg_exploration_fraction: avg_ef,
