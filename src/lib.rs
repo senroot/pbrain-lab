@@ -10,6 +10,7 @@ pub mod doctor;
 pub mod mcp_stdio;
 pub mod norm;
 pub mod notes;
+pub mod runner;
 pub mod search;
 pub mod secrets;
 pub mod shim;
