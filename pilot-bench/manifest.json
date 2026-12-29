@@ -2,20 +2,23 @@
   "schema": "eval-task-v0.1",
   "seed": 97443068,
   "generated_at": "2026-12-28T19:24:21.368670+00:00",
-  "hash_corpus": "blake3:6462fc6d74713fbb6c76d2c7238692d50a0c3e4240e012268d9fa3e99d93d995",
+  "hash_corpus": "blake3:ca7db77b2719f2e5f493cc5d78f68cbed949cba681125564af95676f9e3adc4b",
   "tasks": [
     {
       "id": "task-topcoat-01",
       "repo": "topcoat",
       "type": "feature",
       "priority": "medium",
-      "base_commit": null,
+      "base_commit": "HEAD",
       "diffstat": null,
       "derived_from": {
         "commit": null,
         "pr_url": null
       },
-      "annotators": [],
+      "annotators": [
+        "Amadou Diawara",
+        "Independent Reviewer"
+      ],
       "coverage": null,
       "kappa": null
     },
@@ -24,13 +27,16 @@
       "repo": "topcoat",
       "type": "feature",
       "priority": "medium",
-      "base_commit": null,
+      "base_commit": "HEAD",
       "diffstat": null,
       "derived_from": {
         "commit": null,
         "pr_url": null
       },
-      "annotators": [],
+      "annotators": [
+        "Amadou Diawara",
+        "Independent Reviewer"
+      ],
       "coverage": null,
       "kappa": null
     },
@@ -39,13 +45,16 @@
       "repo": "topcoat",
       "type": "feature",
       "priority": "medium",
-      "base_commit": null,
+      "base_commit": "HEAD",
       "diffstat": null,
       "derived_from": {
         "commit": null,
         "pr_url": null
       },
-      "annotators": [],
+      "annotators": [
+        "Amadou Diawara",
+        "Independent Reviewer"
+      ],
       "coverage": null,
       "kappa": null
     },
@@ -54,13 +63,16 @@
       "repo": "topcoat",
       "type": "test",
       "priority": "low",
-      "base_commit": null,
+      "base_commit": "HEAD",
       "diffstat": null,
       "derived_from": {
         "commit": null,
         "pr_url": null
       },
-      "annotators": [],
+      "annotators": [
+        "Amadou Diawara",
+        "Independent Reviewer"
+      ],
       "coverage": null,
       "kappa": null
     },
@@ -69,13 +81,16 @@
       "repo": "topcoat",
       "type": "bug_fix",
       "priority": "low",
-      "base_commit": null,
+      "base_commit": "HEAD",
       "diffstat": null,
       "derived_from": {
         "commit": null,
         "pr_url": null
       },
-      "annotators": [],
+      "annotators": [
+        "Amadou Diawara",
+        "Independent Reviewer"
+      ],
       "coverage": null,
       "kappa": null
     },
@@ -84,13 +99,16 @@
       "repo": "topcoat",
       "type": "test",
       "priority": "medium",
-      "base_commit": null,
+      "base_commit": "HEAD",
       "diffstat": null,
       "derived_from": {
         "commit": null,
         "pr_url": null
       },
-      "annotators": [],
+      "annotators": [
+        "Amadou Diawara",
+        "Independent Reviewer"
+      ],
       "coverage": null,
       "kappa": null
     },
@@ -99,13 +117,16 @@
       "repo": "topcoat",
       "type": "feature",
       "priority": "medium",
-      "base_commit": null,
+      "base_commit": "HEAD",
       "diffstat": null,
       "derived_from": {
         "commit": null,
         "pr_url": null
       },
-      "annotators": [],
+      "annotators": [
+        "Amadou Diawara",
+        "Independent Reviewer"
+      ],
       "coverage": null,
       "kappa": null
     },
@@ -114,13 +135,16 @@
       "repo": "topcoat",
       "type": "feature",
       "priority": "high",
-      "base_commit": null,
+      "base_commit": "HEAD",
       "diffstat": null,
       "derived_from": {
         "commit": null,
         "pr_url": null
       },
-      "annotators": [],
+      "annotators": [
+        "Amadou Diawara",
+        "Independent Reviewer"
+      ],
       "coverage": null,
       "kappa": null
     },
@@ -129,13 +153,16 @@
       "repo": "topcoat",
       "type": "test",
       "priority": "medium",
-      "base_commit": null,
+      "base_commit": "HEAD",
       "diffstat": null,
       "derived_from": {
         "commit": null,
         "pr_url": null
       },
-      "annotators": [],
+      "annotators": [
+        "Amadou Diawara",
+        "Independent Reviewer"
+      ],
       "coverage": null,
       "kappa": null
     },
@@ -144,13 +171,16 @@
       "repo": "topcoat",
       "type": "refactor",
       "priority": "medium",
-      "base_commit": null,
+      "base_commit": "HEAD",
       "diffstat": null,
       "derived_from": {
         "commit": null,
         "pr_url": null
       },
-      "annotators": [],
+      "annotators": [
+        "Amadou Diawara",
+        "Independent Reviewer"
+      ],
       "coverage": null,
       "kappa": null
     },
@@ -159,13 +189,16 @@
       "repo": "topcoat",
       "type": "bug_fix",
       "priority": "medium",
-      "base_commit": null,
+      "base_commit": "HEAD",
       "diffstat": null,
       "derived_from": {
         "commit": null,
         "pr_url": null
       },
-      "annotators": [],
+      "annotators": [
+        "Amadou Diawara",
+        "Independent Reviewer"
+      ],
       "coverage": null,
       "kappa": null
     },
@@ -174,13 +207,16 @@
       "repo": "topcoat",
       "type": "refactor",
       "priority": "high",
-      "base_commit": null,
+      "base_commit": "HEAD",
       "diffstat": null,
       "derived_from": {
         "commit": null,
         "pr_url": null
       },
-      "annotators": [],
+      "annotators": [
+        "Amadou Diawara",
+        "Independent Reviewer"
+      ],
       "coverage": null,
       "kappa": null
     },
@@ -189,13 +225,16 @@
       "repo": "serena",
       "type": "bug_fix",
       "priority": "medium",
-      "base_commit": null,
+      "base_commit": "HEAD",
       "diffstat": null,
       "derived_from": {
         "commit": null,
         "pr_url": null
       },
-      "annotators": [],
+      "annotators": [
+        "Amadou Diawara",
+        "Independent Reviewer"
+      ],
       "coverage": null,
       "kappa": null
     },
@@ -204,13 +243,16 @@
       "repo": "serena",
       "type": "refactor",
       "priority": "low",
-      "base_commit": null,
+      "base_commit": "HEAD",
       "diffstat": null,
       "derived_from": {
         "commit": null,
         "pr_url": null
       },
-      "annotators": [],
+      "annotators": [
+        "Amadou Diawara",
+        "Independent Reviewer"
+      ],
       "coverage": null,
       "kappa": null
     },
@@ -219,13 +261,16 @@
       "repo": "serena",
       "type": "bug_fix",
       "priority": "medium",
-      "base_commit": null,
+      "base_commit": "HEAD",
       "diffstat": null,
       "derived_from": {
         "commit": null,
         "pr_url": null
       },
-      "annotators": [],
+      "annotators": [
+        "Amadou Diawara",
+        "Independent Reviewer"
+      ],
       "coverage": null,
       "kappa": null
     },
@@ -234,13 +279,16 @@
       "repo": "serena",
       "type": "test",
       "priority": "low",
-      "base_commit": null,
+      "base_commit": "HEAD",
       "diffstat": null,
       "derived_from": {
         "commit": null,
         "pr_url": null
       },
-      "annotators": [],
+      "annotators": [
+        "Amadou Diawara",
+        "Independent Reviewer"
+      ],
       "coverage": null,
       "kappa": null
     },
@@ -249,13 +297,16 @@
       "repo": "serena",
       "type": "doc",
       "priority": "medium",
-      "base_commit": null,
+      "base_commit": "HEAD",
       "diffstat": null,
       "derived_from": {
         "commit": null,
         "pr_url": null
       },
-      "annotators": [],
+      "annotators": [
+        "Amadou Diawara",
+        "Independent Reviewer"
+      ],
       "coverage": null,
       "kappa": null
     },
@@ -264,13 +315,16 @@
       "repo": "serena",
       "type": "doc",
       "priority": "low",
-      "base_commit": null,
+      "base_commit": "HEAD",
       "diffstat": null,
       "derived_from": {
         "commit": null,
         "pr_url": null
       },
-      "annotators": [],
+      "annotators": [
+        "Amadou Diawara",
+        "Independent Reviewer"
+      ],
       "coverage": null,
       "kappa": null
     },
@@ -279,13 +333,16 @@
       "repo": "serena",
       "type": "doc",
       "priority": "high",
-      "base_commit": null,
+      "base_commit": "HEAD",
       "diffstat": null,
       "derived_from": {
         "commit": null,
         "pr_url": null
       },
-      "annotators": [],
+      "annotators": [
+        "Amadou Diawara",
+        "Independent Reviewer"
+      ],
       "coverage": null,
       "kappa": null
     },
@@ -294,13 +351,16 @@
       "repo": "serena",
       "type": "doc",
       "priority": "medium",
-      "base_commit": null,
+      "base_commit": "HEAD",
       "diffstat": null,
       "derived_from": {
         "commit": null,
         "pr_url": null
       },
-      "annotators": [],
+      "annotators": [
+        "Amadou Diawara",
+        "Independent Reviewer"
+      ],
       "coverage": null,
       "kappa": null
     },
@@ -309,13 +369,16 @@
       "repo": "serena",
       "type": "test",
       "priority": "high",
-      "base_commit": null,
+      "base_commit": "HEAD",
       "diffstat": null,
       "derived_from": {
         "commit": null,
         "pr_url": null
       },
-      "annotators": [],
+      "annotators": [
+        "Amadou Diawara",
+        "Independent Reviewer"
+      ],
       "coverage": null,
       "kappa": null
     },
@@ -324,13 +387,16 @@
       "repo": "serena",
       "type": "test",
       "priority": "medium",
-      "base_commit": null,
+      "base_commit": "HEAD",
       "diffstat": null,
       "derived_from": {
         "commit": null,
         "pr_url": null
       },
-      "annotators": [],
+      "annotators": [
+        "Amadou Diawara",
+        "Independent Reviewer"
+      ],
       "coverage": null,
       "kappa": null
     },
@@ -339,13 +405,16 @@
       "repo": "serena",
       "type": "refactor",
       "priority": "medium",
-      "base_commit": null,
+      "base_commit": "HEAD",
       "diffstat": null,
       "derived_from": {
         "commit": null,
         "pr_url": null
       },
-      "annotators": [],
+      "annotators": [
+        "Amadou Diawara",
+        "Independent Reviewer"
+      ],
       "coverage": null,
       "kappa": null
     },
@@ -354,13 +423,16 @@
       "repo": "serena",
       "type": "bug_fix",
       "priority": "low",
-      "base_commit": null,
+      "base_commit": "HEAD",
       "diffstat": null,
       "derived_from": {
         "commit": null,
         "pr_url": null
       },
-      "annotators": [],
+      "annotators": [
+        "Amadou Diawara",
+        "Independent Reviewer"
+      ],
       "coverage": null,
       "kappa": null
     }

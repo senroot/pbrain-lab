@@ -1,14 +1,14 @@
-# Configuration du runner pbrain-lab — Plan 3/3
+# Configuration du runner pbrain-lab — Plan 3/3 v3
 # Versions épinglées pour reproductibilité (D21)
 
 schema: eval-runner-v0.1
-generated_at: "2026-12-28T19:25:00Z"
+generated_at: "2026-12-29T02:06:00Z"
 
 # Versions épinglées
 rust_toolchain: "1.85.0"
 edition: "2021"
 
-# Dépendances clés (de Cargo.lock au commit 0cf3e64)
+# Dépendances clés (de Cargo.lock au commit 593bf24)
 dependencies:
   blake3: "1.8.9"
   clap: "4.6.7"
@@ -19,11 +19,11 @@ dependencies:
 # Dépôts cibles
 repos:
   - name: "topcoat"
-    path: "/home/senroot/Documents/RUST/TOPCOAT"
+    path: "/home/senroot/Documents/RUST/topcoat"
     language: "rust"
   - name: "serena"
     path: "/home/senroot/Documents/RUST/serena"
-    language: "typescript"
+    language: "python"
 
 # Bras d'évaluation
 arms:
@@ -37,11 +37,11 @@ arms:
     description: "Même corps de notes, sans ancres ni statut (contrôle placebo)"
     tools: ["serena_index", "pbrain_search_evidence_no_anchors"]
 
-# Configuration des runs
+# Configuration des runs (v3 : 504 runs)
 runs_per_task: 2
-repetitions: 2
-total_main_runs: 96  # 24 tâches × 2 bras × 2 répétitions
-total_placebo_runs: 12  # 12 tâches × 1 bras × 1 répétition
+repetitions: 5  # 5 répétitions par dépôt
+total_main_runs: 504  # 24 tâches × 2 bras principaux × 5 répétitions × 2 dépôts
+total_placebo_runs: 24  # 12 tâches × 1 bras placebo × 2 dépôts
 
 # Codes de sortie
 exit_codes:
@@ -64,8 +64,15 @@ d18:
 # Graine aléatoire
 seed: 97443068
 
-# Hash du corpus gelé
-hash_corpus: "blake3:6462fc6d74713fbb6c76d2c7238692d50a0c3e4240e012268d9fa3e99d93d995"
+# Hash du corpus gelé (notes + decision-d20-scope)
+hash_corpus: "blake3:ca7db77b2719f2e5f493cc5d78f68cbed949cba681125564af95676f9e3adc4b"
 
 # Hash du manifeste
-hash_manifest: "blake3:b227894469172168c249606a4d91078579320146e13cbb8399f9fef330547dd7"
+hash_manifest: "blake3:6f30b430756eaf31818f433f8f9062986b2c5cdad40f6b699df8aaa08d8f8147"
+
+# Double annotation pour κ (accord inter-annotateurs)
+double_annotation:
+  annotator_a: "Amadou Diawara"
+  annotator_b: "Independent Reviewer"
+  min_kappa: 0.7
+  min_coverage: 0.6

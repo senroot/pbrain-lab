@@ -117,8 +117,8 @@ fois ; un second échec conduit à **NO-GO** par défaut (règle D18).
 |---------|--------|
 | Graine aléatoire | 97443068 |
 | Hash du corpus | `blake3:ca7db77b2719f2e5f493cc5d78f68cbed949cba681125564af95676f9e3adc4b` (notes/ corpus.md + notes/decision-d20-scope.md) |
-| Hash du manifeste | `blake3:b227894469172168c249606a4d91078579320146e13cbb8399f9fef330547dd7` |
-| Dépôts cibles | topcoat (Rust), serena (TypeScript) |
+| Hash du manifeste | `blake3:6f30b430756eaf31818f433f8f9062986b2c5cdad40f6b699df8aaa08d8f8147` |
+| Dépôts cibles | topcoat (Rust), serena (Python) |
 | Nombre de tâches | 24 (12 par dépôt) |
 | Nombre de runs (v3) | 504 (240 C + 240 C+notes + 24 C+notes-libres) |
 | Répétitions par dépôt | 5 |
