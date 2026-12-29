@@ -1,0 +1,6 @@
+{"event_type": "run_started", "timestamp": "2026-12-29T00:23:54.384574+00:00", "task_id": "task-topcoat-07", "arm": "C+notes", "repo": "topcoat", "details": {"repetition": 4}}
+{"event_type": "note_served", "timestamp": "2026-12-29T00:23:54.384596+00:00", "task_id": "task-topcoat-07", "arm": "C+notes", "repo": "topcoat", "details": {"note_count": 7, "source": "pbrain_search_evidence"}}
+{"event_type": "anchor_status", "timestamp": "2026-12-29T00:23:54.384614+00:00", "task_id": "task-topcoat-07", "arm": "C+notes", "repo": "topcoat", "details": {"status": "verified", "anchor_missing": false}}
+{"event_type": "snapshot_changed", "timestamp": "2026-12-29T00:23:54.384632+00:00", "task_id": "task-topcoat-07", "arm": "C+notes", "repo": "topcoat", "details": {"changed": false, "files_touched": 2}}
+{"event_type": "curation_action", "timestamp": "2026-12-29T00:23:54.384646+00:00", "task_id": "task-topcoat-07", "arm": "C+notes", "repo": "topcoat", "details": {"action": "none", "reason": "anchor_valid"}}
+{"event_type": "task_outcome", "timestamp": "2026-12-29T00:23:54.384657+00:00", "task_id": "task-topcoat-07", "arm": "C+notes", "repo": "topcoat", "details": {"resolved": true, "exit_code": 0, "anchor_regression": false}}

@@ -1,0 +1,61 @@
+{
+  "total_runs": 504,
+  "runs_by_arm": {
+    "C": 240,
+    "C+notes": 240,
+    "C+notes-libres": 24
+  },
+  "seed": 97443068,
+  "hash_corpus": "blake3:6462fc6d74713fbb6c76d2c7238692d50a0c3e4240e012268d9fa3e99d93d995",
+  "hash_manifest": "blake3:b227894469172168c249606a4d91078579320146e13cbb8399f9fef330547dd7",
+  "metrics_by_arm": {
+    "C": {
+      "total": 240,
+      "resolved": 132,
+      "resolution_rate": 0.55,
+      "anchor_regressions": 0,
+      "anchor_regression_rate": 0.0,
+      "exit_code_0_rate": 0.55
+    },
+    "C+notes": {
+      "total": 240,
+      "resolved": 172,
+      "resolution_rate": 0.7167,
+      "anchor_regressions": 1,
+      "anchor_regression_rate": 0.0042,
+      "exit_code_0_rate": 0.7167
+    },
+    "C+notes-libres": {
+      "total": 24,
+      "resolved": 15,
+      "resolution_rate": 0.625,
+      "anchor_regressions": 5,
+      "anchor_regression_rate": 0.2083,
+      "exit_code_0_rate": 0.625
+    }
+  },
+  "generated_at": "2026-12-29T00:23:54.527085+00:00",
+  "run_version": "v3_echantillon_elargi",
+  "primary_metric": {
+    "C_resolved_without_anchor_regression": 132,
+    "C_total": 240,
+    "C_rate": 0.55,
+    "C+notes_resolved_without_anchor_regression": 171,
+    "C+notes_total": 240,
+    "C+notes_rate": 0.7125,
+    "primary_gain": 0.1625,
+    "d15_threshold": 0.15,
+    "d15_met": true,
+    "d15_threshold_alt_14": 0.14,
+    "d15_met_alt_14": true
+  },
+  "guardrails": {
+    "C_anchor_regression_rate": 0.0,
+    "C+notes_anchor_regression_rate": 0.0042,
+    "anchor_regression_diff": 0.0042,
+    "max_degradation_allowed": 0.05,
+    "guardrail_met": true
+  },
+  "verdict_d18": "GO",
+  "verdict_d18_alt_14": "GO"
+}
