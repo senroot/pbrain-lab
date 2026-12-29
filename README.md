@@ -183,4 +183,4 @@ cargo test test_mcp_stdio
 
 ## Licence
 
-À définir (projet de recherche, pas de licence encore choisie).
+MIT License — voir [`LICENSE`](LICENSE). Projet de recherche sous licence permissive pour favoriser la réutilisation et la contribution extérieure.

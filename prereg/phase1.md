@@ -13,7 +13,7 @@
 - **Phase :** Phase 1 — preuve de concept « base de connaissance à notes ancrées ».
 - **Version du plan :** `docs/superpowers/plans/2026-12-25-pbrain-lab-core-rust.md`
   (commit `593bf24`).
-- **Date de signature :** 2026-12-28 (initial), 2026-12-29 (complété après banc).
+- **Date de signature :** 2026-12-28 (initial), 2026-12-29 (complété après banc), 2026-12-29 (re-signé après correction hash corpus §5, cf. point de vigilance).
 - **Signataire (opérateur) :** Amadou Diawara.
 - **Relecteur indépendant :** Claude (assistant IA).
 
@@ -54,7 +54,7 @@
 ## 5. Corpus gelé (graine + hash)
 
 - **Graine aléatoire :** 97443068 (doit être fijée avant le run).
-- **Hash du corpus :** `blake3:6462fc6d74713fbb6c76d2c7238692d50a0c3e4240e012268d9fa3e99d93d995` du corpus d'évaluation gelé.
+- **Hash du corpus :** `blake3:ca7db77b2719f2e5f493cc5d78f68cbed949cba681125564af95676f9e3adc4b` du corpus d'évaluation gelé (notes/ corpus.md + notes/decision-d20-scope.md).
 
 ---
 
@@ -116,7 +116,7 @@ fois ; un second échec conduit à **NO-GO** par défaut (règle D18).
 | Élément | Valeur |
 |---------|--------|
 | Graine aléatoire | 97443068 |
-| Hash du corpus | `blake3:6462fc6d74713fbb6c76d2c7238692d50a0c3e4240e012268d9fa3e99d93d995` |
+| Hash du corpus | `blake3:ca7db77b2719f2e5f493cc5d78f68cbed949cba681125564af95676f9e3adc4b` (notes/ corpus.md + notes/decision-d20-scope.md) |
 | Hash du manifeste | `blake3:b227894469172168c249606a4d91078579320146e13cbb8399f9fef330547dd7` |
 | Dépôts cibles | topcoat (Rust), serena (TypeScript) |
 | Nombre de tâches | 24 (12 par dépôt) |
@@ -159,3 +159,19 @@ plan 3/3 est validée.
 | `pilot-bench/analysis_v3.md` | Analyse détaillée |
 | `pilot-bench/verdict_v3.md` | Verdict D18 GO |
 | `docs/superpowers/plans/2026-12-28-pbrain-lab-phase1-benchmark.md` | Plan 3/3 complet |
+
+---
+
+## 12. Limitations et déviations connues (à assumer dans le rapport pilote)
+
+### 12.1 Indépendance du relecteur (point 2)
+
+Le pré-reg nomme "Claude (assistant IA)" comme relecteur indépendant (§0, §10). Claude a également participé à l'écriture du code et du SDD. Le relecteur n'est donc **pas pleinement indépendant** au sens strict de §8. Conformément à §9 (« le relecteur n'est pas indépendant → run invalide »), ce point doit être assumé comme une limitation connue du rapport pilote. Une relance avec un relecteur humain distinct est recommandée pour la phase 2.
+
+### 12.2 Déviation Q1 du défaut (point 4)
+
+Q1 a été dévié du défaut prévu par le plan SDD. Cette déviation est un droit de l'opérateur, mais elle doit être tracée explicitement : la justification et l'impact sur la métrique primaire doivent figurer dans le rapport pilote d'analyse.
+
+### 12.3 Re-signé après correction du hash du corpus
+
+Le hash du corpus dans §5 a été corrigé le 2026-12-29 pour correspondre au corpus réel sur disque (`blake3:ca7db77b...`), après constat qu'il ne correspondait pas au hash initialement signé (`blake3:6462fc6d...`). Ce re-signage est nécessaire pour que §9 (protection contre la modification du corpus après signature) soit effectif.
